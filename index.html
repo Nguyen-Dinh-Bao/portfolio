@@ -33,7 +33,8 @@
         <div class="auth-area" id="authArea">
           <button id="authButton" class="auth-button" type="button">Sign In / Sign Up</button>
           <button id="userAvatarButton" class="user-avatar-button" type="button" aria-label="Open account" hidden>
-            <img id="navAvatar" src="assets/profile.jpg" alt="Account">
+            <span id="navInitial" aria-hidden="true"></span>
+            <img id="navAvatar" alt="" hidden>
           </button>
         </div>
       </nav>
@@ -341,7 +342,7 @@
                 <p>Switch between a light and dark experience.</p>
               </div>
               <label class="toggle">
-                <input id="themeToggle" type="checkbox">
+                <input id="themeToggle" type="checkbox" aria-label="Dark Mode">
                 <span></span>
               </label>
             </div>
@@ -351,69 +352,86 @@
             <p class="eyebrow">PROFILE / 02</p>
             <h2>Account</h2>
 
-            <div class="account-preview">
-              <div class="account-avatar-wrap">
-                <img id="accountAvatar" class="account-avatar" src="assets/profile.jpg"
-                     alt="Account avatar"
-                     onerror="if (!this.src.startsWith('https://placehold.co/')) this.src='https://placehold.co/260x260/f0f0ec/777?text=BAO'">
-                <span class="online-dot"></span>
-              </div>
-              <div>
-                <p class="account-name" id="accountNamePreview">Nguyen Dinh Bao</p>
-                <button id="changeAvatar" class="text-button" type="button">Thay đổi ảnh đại diện ↗</button>
-                <input id="avatarInput" type="file" accept="image/*" hidden>
-              </div>
+            <div id="accountGuest">
+              <p id="guestMessage" role="status">Đang kiểm tra phiên đăng nhập…</p>
+              <button id="accountSignIn" class="dark-button" type="button" hidden>Đăng nhập hoặc đăng ký ↗</button>
+              <button id="retryProfile" class="light-button" type="button" hidden>Thử tải lại</button>
             </div>
 
-            <div class="account-fields">
-              <label class="editable-field">
-                <span>Username</span>
-                <input id="accountUsername" type="text" maxlength="30" placeholder="Username">
-              </label>
-
-              <label class="editable-field password-field">
-                <span>Password</span>
-                <div class="password-wrap">
-                  <input id="accountPassword" type="password" maxlength="80" placeholder="Password">
-                  <button id="passwordToggle" type="button" aria-label="Show password">◉</button>
+            <div id="accountEditor" hidden>
+              <div class="account-preview">
+                <div class="account-avatar-wrap">
+                  <span id="accountInitial" class="account-initial" aria-hidden="true"></span>
+                  <img id="accountAvatar" class="account-avatar" alt="Ảnh đại diện" hidden>
+                  <span class="online-dot"></span>
                 </div>
-              </label>
+                <div>
+                  <p class="account-name" id="accountNamePreview"></p>
+                  <button id="changeAvatar" class="text-button" type="button">Đổi ảnh đại diện ↗</button>
+                  <input id="avatarInput" type="file" accept="image/*" hidden>
+                  <p class="account-note">Ảnh tối đa 2 MB</p>
+                </div>
+              </div>
 
-              <label class="editable-field">
-                <span>Gmail</span>
-                <input id="accountEmail" type="email" maxlength="100" placeholder="your-email@gmail.com">
-              </label>
+              <form id="profileForm" novalidate>
+                <div class="account-fields">
+                  <label class="editable-field">
+                    <span>Email đăng nhập</span>
+                    <input id="accountEmail" type="email" autocomplete="email" readonly>
+                  </label>
+                  <label class="editable-field">
+                    <span>Username</span>
+                    <input id="accountUsername" type="text" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">
+                  </label>
+                  <label class="editable-field bio-field">
+                    <span>Tiểu sử</span>
+                    <textarea id="accountBio" maxlength="300" placeholder="Viết một tiểu sử ngắn..."></textarea>
+                    <small id="bioCount"></small>
+                  </label>
+                </div>
+                <div class="account-actions">
+                  <button id="saveAccount" class="dark-button" type="submit" disabled>Lưu thay đổi ↗</button>
+                  <button id="resetAccount" class="light-button" type="button" disabled>Hoàn tác</button>
+                </div>
+              </form>
+              <p id="profileMessage" class="account-message" role="status"></p>
 
-              <label class="editable-field bio-field">
-                <span>Tiểu sử</span>
-                <textarea id="accountBio" maxlength="300" placeholder="Viết một tiểu sử ngắn..."></textarea>
-              </label>
+              <details id="passwordSection">
+                <summary>Đổi mật khẩu</summary>
+                <form id="passwordForm" class="account-fields" novalidate>
+                  <input type="text" id="passwordIdentity" autocomplete="username" hidden>
+                  <label class="editable-field">
+                    <span>Mật khẩu hiện tại</span>
+                    <input id="currentPassword" type="password" autocomplete="current-password">
+                  </label>
+                  <label class="editable-field">
+                    <span>Mật khẩu mới</span>
+                    <input id="accountPassword" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự">
+                  </label>
+                  <label class="editable-field">
+                    <span>Nhập lại mật khẩu</span>
+                    <input id="confirmPassword" type="password" autocomplete="new-password">
+                  </label>
+                  <label class="show-passwords"><input id="passwordToggle" type="checkbox"> Hiện mật khẩu</label>
+                  <button id="savePassword" type="submit" class="dark-button">Cập nhật mật khẩu ↗</button>
+                </form>
+              </details>
+              <p id="passwordMessage" class="account-message" role="status"></p>
             </div>
 
-            <div class="account-status" id="accountStatus">
-              <span class="account-status-dot"></span>
-              <span id="accountStatusText">Chưa đăng nhập</span>
-            </div>
-
-            <div class="account-actions">
-              <button id="saveAccount" class="dark-button" type="button">Lưu thay đổi <span>↗</span></button>
-              <button id="resetAccount" class="light-button" type="button">Khôi phục</button>
+            <div class="account-session" id="accountSession" hidden>
+              <span id="accountStatusText"></span>
               <button id="signOutButton" class="light-button" type="button">Đăng xuất</button>
             </div>
-
-            <p class="account-note">
-              Thông tin ở phiên bản này được lưu bằng <code>localStorage</code> trên trình duyệt hiện tại.
-              Đây chưa phải hệ thống tài khoản online thật.
-            </p>
-</div>
+          </div>
 
  <div id="dashboard" class="settings-panel reveal">
 
-  <p class="eyebrow">OWNER / 03</p>
+  <p class="eyebrow" id="dashboardScope">ACTIVITY / 03</p>
   <h2>Dashboard</h2>
 <div class="dashboard-stats">
 
-  <div class="dashboard-stat">
+  <div class="dashboard-stat" id="journeyStat">
     <span class="dashboard-stat-label">
       JOURNEY
     </span>
@@ -441,7 +459,7 @@
   </strong>
 
   <span class="dashboard-stat-note">
-    Total likes
+      Likes
   </span>
 </div>
 

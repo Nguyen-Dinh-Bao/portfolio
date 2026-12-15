@@ -412,19 +412,22 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
 document.querySelectorAll(".reveal").forEach(item => revealObserver.observe(item));
 
 document.querySelectorAll(".settings-tab").forEach(button => {
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
   button.addEventListener("click", () => {
-    document.querySelectorAll(".settings-tab").forEach(item => item.classList.remove("active"));
+    if (button.hidden) return;
+    document.querySelectorAll(".settings-tab").forEach(item => {
+      item.classList.toggle("active", item === button);
+      item.setAttribute("aria-pressed", String(item === button));
+    });
     document.querySelectorAll(".settings-panel").forEach(panel => panel.classList.remove("active-panel"));
 
-    button.classList.add("active");
     const panel = document.getElementById(button.dataset.panel);
-if (
-  button.dataset.panel === "dashboard" &&
-  (currentUserRole === "user" || currentUserRole === "owner")
-) {
-  loadDashboardStats();
-}
-    panel.classList.add("active-panel");
+    if (panel.id === "dashboard") refreshDashboard();
+    if (panel.id !== "account") {
+      passwordSection.open = false;
+      clearPasswords();
+    }
+    panel.classList.add("active-panel", "visible");
 
     panel.querySelectorAll(".reveal").forEach(item => {
       requestAnimationFrame(() => item.classList.add("visible"));
@@ -455,7 +458,7 @@ const dashboardFeedbackCount =
     "dashboardFeedbackCount"
   );
 
-async function loadDashboardStats() {
+async function loadDashboardStats(request) {
 
   if (
     currentUserRole !== "user" &&
@@ -485,6 +488,7 @@ async function loadDashboardStats() {
     countRows("feedback")
   ]);
 
+  if (request !== dashboardRequest) return;
   const failed = results.find(result => result?.error);
   if (failed) {
     console.error("Dashboard Stats error:", failed.error);
@@ -588,7 +592,6 @@ const accountPassword = document.getElementById("accountPassword");
 const accountEmail = document.getElementById("accountEmail");
 const accountBio = document.getElementById("accountBio");
 const accountNamePreview = document.getElementById("accountNamePreview");
-const accountStatus = document.getElementById("accountStatus");
 const accountStatusText = document.getElementById("accountStatusText");
 const saveAccount = document.getElementById("saveAccount");
 const resetAccount = document.getElementById("resetAccount");
@@ -599,8 +602,8 @@ async function getSession() {
   const { data } = await supabaseClient.auth.getSession();
   return data.session;
 }
-async function getCurrentProfile() {
-  const session = await getSession();
+async function getCurrentProfile(session) {
+  session ??= await getSession();
   if (!session?.user) return null;
 
   const { data, error } = await supabaseClient
@@ -736,13 +739,9 @@ function applyRoleUI(role) {
 
   const isOwner = currentUserRole === "owner";
   const isUser = currentUserRole === "user";
-if (dashboardTab) {
-  dashboardTab.hidden = role === "visitor";
-}
-if (isUser || isOwner) {
-  renderOwnerFeedback();
-  loadDashboardStats();
-}
+  dashboardTab.hidden = !isUser && !isOwner;
+  document.getElementById("dashboardScope").textContent = isOwner ? "OWNER / 03" : "MY ACTIVITY / 03";
+  document.getElementById("journeyStat").hidden = !isOwner;
   if (feedbackSend) {
     feedbackSend.disabled = !isUser && !isOwner;
   }
@@ -774,60 +773,139 @@ async function isVisitor() {
 }
 
 
-function renderSignedInAccount(profile) {
-  if (!profile) {
-    changePortfolioAvatar.hidden = true;
-    accountUsername.value = "";
-    accountPassword.value = "";
-    accountEmail.value = "";
-    accountBio.value = "";
-    accountNamePreview.textContent = "Not signed in";
-    accountAvatar.src = "assets/profile.jpg";
-    accountStatus?.classList.remove("signed-in");
-    if (accountStatusText) accountStatusText.textContent = "Chưa đăng nhập";
-    if (signOutButton) signOutButton.disabled = true;
+const accountEditor = document.getElementById("accountEditor");
+const accountGuest = document.getElementById("accountGuest");
+const accountSession = document.getElementById("accountSession");
+const accountSignIn = document.getElementById("accountSignIn");
+const retryProfile = document.getElementById("retryProfile");
+const profileForm = document.getElementById("profileForm");
+const profileMessage = document.getElementById("profileMessage");
+const passwordForm = document.getElementById("passwordForm");
+const passwordSection = document.getElementById("passwordSection");
+const passwordMessage = document.getElementById("passwordMessage");
+const savePassword = document.getElementById("savePassword");
+const currentPassword = document.getElementById("currentPassword");
+const confirmPassword = document.getElementById("confirmPassword");
+let savedProfile = null;
+let profileRequest = 0;
+let dashboardRequest = 0;
+let busy = false;
+
+function refreshDashboard() {
+  if (!savedProfile) return;
+  const request = ++dashboardRequest;
+  ownerFeedbackList.textContent = "Đang tải góp ý…";
+  for (const count of document.querySelectorAll(".dashboard-stat-number")) {
+    count.textContent = "—";
+  }
+  loadDashboardStats(request);
+  renderOwnerFeedback(request);
+}
+
+function clearDashboard() {
+  dashboardRequest++;
+  ownerFeedbackList.replaceChildren();
+  for (const count of document.querySelectorAll(".dashboard-stat-number")) {
+    count.textContent = "—";
+  }
+  if (dashboardTab.classList.contains("active")) {
+    document.querySelector('.settings-tab[data-panel="account"]').click();
+  }
+}
+
+function showAvatar(image, initial, profile) {
+  initial.textContent = profile?.username?.charAt(0).toUpperCase() || "K";
+  image.hidden = true;
+  initial.hidden = false;
+  image.onload = () => {
+    image.hidden = false;
+    initial.hidden = true;
+  };
+  image.onerror = () => {
+    image.hidden = true;
+    initial.hidden = false;
+  };
+  if (profile?.avatar_url) image.src = profile.avatar_url;
+  else image.removeAttribute("src");
+}
+
+function updateAvatars() {
+  showAvatar(accountAvatar, document.getElementById("accountInitial"), savedProfile);
+  showAvatar(navAvatar, document.getElementById("navInitial"), savedProfile);
+}
+
+function hasProfileDraft() {
+  return savedProfile && (accountUsername.value !== savedProfile.username ||
+    accountBio.value !== (savedProfile.bio || ""));
+}
+
+function updateProfileControls() {
+  saveAccount.disabled = resetAccount.disabled = busy || !hasProfileDraft();
+  document.getElementById("bioCount").textContent = accountBio.value.length + " / 300";
+}
+
+function resetProfile() {
+  accountUsername.value = savedProfile?.username || "";
+  accountBio.value = savedProfile?.bio || "";
+  profileMessage.textContent = "";
+  updateProfileControls();
+}
+
+function clearPasswords() {
+  passwordForm.reset();
+  for (const field of [currentPassword, accountPassword, confirmPassword]) {
+    field.type = "password";
+    field.value = "";
+  }
+}
+
+function renderAccount(profile, session) {
+  const changedUser = savedProfile?.id !== profile?.id;
+  const hasDraft = hasProfileDraft();
+  if (changedUser || !profile || savedProfile?.role !== profile.role) clearDashboard();
+  savedProfile = profile;
+  if (changedUser || !profile) {
+    passwordSection.open = false;
+    clearPasswords();
+    passwordMessage.textContent = "";
+  }
+  if (!hasDraft || changedUser || !profile) resetProfile();
+  const role = profile ? profile.role || "user" : "visitor";
+  body.dataset.role = role;
+  applyRoleUI(role);
+  authButton.hidden = !!session;
+  userAvatarButton.hidden = !session;
+  changePortfolioAvatar.hidden = role !== "owner";
+  accountGuest.hidden = !!profile;
+  accountEditor.hidden = !profile;
+  accountSession.hidden = !session;
+  accountSignIn.hidden = !!session;
+  retryProfile.hidden = !session || !!profile;
+  document.getElementById("guestMessage").textContent = session
+    ? "Chưa tải được hồ sơ. Vui lòng thử lại."
+    : "Đăng nhập để chỉnh sửa hồ sơ và xem hoạt động của bạn.";
+  accountNamePreview.textContent = profile?.username || "";
+  accountEmail.value = session?.user.email || profile?.email || "";
+  document.getElementById("passwordIdentity").value = accountEmail.value;
+  accountStatusText.textContent = session ? (role === "owner" ? "Chủ website" : "Đã đăng nhập") : "";
+  updateAvatars();
+  updateProfileControls();
+}
+
+async function refreshAccountUI() {
+  const request = ++profileRequest;
+  const session = await getSession();
+  if (request !== profileRequest) return;
+  if (!session) return renderAccount(null, null);
+  if (savedProfile && savedProfile.id !== session.user.id) renderAccount(null, session);
+  const profile = await getCurrentProfile(session);
+  if (request === profileRequest && !profile && savedProfile?.id === session.user.id) {
+    profileMessage.textContent = "Chưa thể đồng bộ hồ sơ. Vui lòng thử lại sau.";
     return;
   }
-  accountUsername.value = profile.username || "";
-  accountPassword.value = "";
-  accountEmail.value = profile.email || "";
-  accountBio.value = profile.bio || "";
-  const badge = profile.role === "owner"
-    ? "👑"
-    : "👤";
+  if (request === profileRequest) renderAccount(profile, session);
+}
 
-accountNamePreview.textContent =
-    `${badge} ${profile.username || "Account"}`;
-  accountAvatar.src = profile.avatar_url || "assets/profile.jpg";
-  accountStatus?.classList.add("signed-in");
-  if (accountStatusText) accountStatusText.textContent = `Đã đăng nhập · ${profile.username}`;
-  if (signOutButton) signOutButton.disabled = false;
-}
-async function refreshAccountUI() {
-  const profile = await getCurrentProfile();
-  body.dataset.role = profile ? profile.role || "user" : "visitor";
-  const avatarBtn = document.getElementById("userAvatarButton");
-  const authBtn = document.getElementById("authButton");
-  const navAvatar = document.getElementById("navAvatar");
-  if (!profile) {
-  changePortfolioAvatar.hidden = true;
-   authBtn.hidden = false;
-   avatarBtn.hidden = true;
-   applyRoleUI("visitor");
-   renderSignedInAccount(null);
-   return;
-  }
- authBtn.hidden = true;
- avatarBtn.hidden = false;
- navAvatar.src = profile.avatar_url || "assets/profile.jpg";
-
- applyRoleUI(profile.role);
- if (changePortfolioAvatar) {
-    changePortfolioAvatar.hidden =
-        profile.role !== "owner";
-}
- renderSignedInAccount(profile);
-}
 async function loadOwnerFeedback() {
 
   if (
@@ -927,10 +1005,11 @@ async function loadOwnerFeedback() {
       profileMap.get(item.user_id) || null
   }));
 }
-async function renderOwnerFeedback() {
+async function renderOwnerFeedback(request) {
   if (!ownerFeedbackList) return;
 
- const feedbacks = await loadOwnerFeedback();
+  const feedbacks = await loadOwnerFeedback();
+  if (request !== dashboardRequest) return;
 
 if (feedbacks === null) {
   ownerFeedbackList.innerHTML = `
@@ -946,7 +1025,7 @@ if (feedbacks.length === 0) {
   ownerFeedbackList.innerHTML = `
     <div class="dashboard-empty-state">
       <strong>Chưa có Feedback nào.</strong>
-      <span>Feedback từ người dùng sẽ xuất hiện ở đây.</span>
+      <span>${currentUserRole === "owner" ? "Góp ý của người dùng sẽ xuất hiện ở đây." : "Góp ý bạn gửi sẽ xuất hiện ở đây."}</span>
     </div>
   `;
   return;
@@ -1035,281 +1114,163 @@ function validateAccountInput(
 }
 
 
-function setAccountSavingState(isSaving) {
-
-  if (!saveAccount) return;
-
-  saveAccount.disabled = isSaving;
-
-  if (isSaving) {
-
-    saveAccount.dataset.originalText =
-      saveAccount.innerHTML;
-
-    saveAccount.innerHTML =
-      "Đang lưu...";
-
-  } else {
-
-    saveAccount.innerHTML =
-      saveAccount.dataset.originalText ||
-      "Lưu thay đổi <span>↗</span>";
-
+function setAccountBusy(value) {
+  busy = value;
+  for (const control of [accountUsername, accountBio, changeAvatar, signOutButton, savePassword,
+    accountPassword, currentPassword, confirmPassword, passwordToggle, retryProfile]) {
+    control.disabled = value;
   }
+  updateProfileControls();
 }
 
-
-function accountSaveError(message) {
-
-  setAccountSavingState(false);
-
-  showAuthToast(
-    message,
-    "error"
-  );
-}
-
-
-saveAccount?.addEventListener("click", async () => {
-
-  if (saveAccount.disabled) return;
-
-  setAccountSavingState(true);
-
+async function runAccountAction(message, pending, action) {
+  if (busy || !savedProfile) return;
+  const profile = savedProfile;
+  setAccountBusy(true);
+  message.textContent = pending;
   try {
-
-    const session =
-      await getSession();
-
-    if (!session) {
-      accountSaveError(
-        "Hãy đăng nhập trước khi chỉnh sửa Account."
-      );
+    const session = await getSession();
+    if (session?.user.id !== profile.id) {
+      await refreshAccountUI();
       return;
     }
-
-
-    const username =
-      accountUsername.value.trim();
-
-    const bio =
-      accountBio.value.trim();
-
-    const pw =
-      accountPassword.value;
-
-
-    const validationError =
-      validateAccountInput(
-        username,
-        bio,
-        pw
-      );
-
-
-    if (validationError) {
-
-      accountSaveError(
-        validationError
-      );
-
-      return;
-    }
-
-
-    /*
-     * CHECK USERNAME TRÙNG
-     */
-
-    const {
-      data: dup,
-      error: dupErr
-    } = await supabaseClient
-      .from("profiles")
-      .select("id")
-      .eq("username", username)
-      .neq("id", session.user.id)
-      .maybeSingle();
-
-
-    if (dupErr) {
-
-      console.error(
-        "Username check error:",
-        dupErr
-      );
-
-      accountSaveError(
-        "Không thể kiểm tra Username."
-      );
-
-      return;
-    }
-
-
-    if (dup) {
-
-      accountSaveError(
-        "Username đã được sử dụng."
-      );
-
-      return;
-    }
-
-
-    /*
-     * UPDATE USERNAME + BIO
-     */
-
-    const {
-      data: updated,
-      error
-    } = await supabaseClient
-      .from("profiles")
-      .update({
-        username,
-        bio
-      })
-      .eq("id", session.user.id)
-      .select(
-        "id,username,email,bio,avatar_url,role"
-      )
-      .single();
-
-
-    if (error) {
-
-      console.error(
-        "Account update error:",
-        error
-      );
-
-      accountSaveError(
-        "Không thể lưu thông tin Account."
-      );
-
-      return;
-    }
-
-
-    /*
-     * UPDATE PASSWORD
-     */
-
-    let passwordChanged = false;
-
-
-    if (pw) {
-
-      const {
-        error: passwordError
-      } = await supabaseClient.auth.updateUser({
-        password: pw
-      });
-
-
-      if (passwordError) {
-
-        console.error(
-          "Password update error:",
-          passwordError
-        );
-
-        accountSaveError(
-          `Không thể đổi Password: ${
-            passwordError.message ||
-            "Lỗi không xác định."
-          }`
-        );
-
-        return;
-      }
-
-      passwordChanged = true;
-    }
-
-
-    /*
-     * REFRESH ACCOUNT UI
-     */
-
-    renderSignedInAccount(updated);
-
-    await refreshAccountUI();
-
-
-
-
-    /*
-     * SUCCESS
-     */
-
-    if (passwordChanged) {
-
-      showAuthToast(
-        "Username, Bio và Password đã được cập nhật.",
-        "success"
-      );
-
-    } else {
-
-      showAuthToast(
-        "Username và Bio đã được cập nhật.",
-        "success"
-      );
-
-    }
-
-
-  } catch (error) {
-
-    console.error(
-      "Unexpected Account error:",
-      error
-    );
-
-    showAuthToast(
-      "Đã xảy ra lỗi khi cập nhật Account.",
-      "error"
-    );
-
+    const result = await action(profile);
+    if (savedProfile?.id === profile.id) message.textContent = result;
+  } catch {
+    if (savedProfile?.id === profile.id) message.textContent = "Không thể kết nối. Vui lòng thử lại.";
   } finally {
-
-    /*
-     * LUÔN TRẢ NÚT SAVE VỀ TRẠNG THÁI BÌNH THƯỜNG
-     */
-
-    setAccountSavingState(false);
-
+    setAccountBusy(false);
   }
-
-});
-resetAccount?.addEventListener("click",async()=>{renderSignedInAccount(await getCurrentProfile());});
-passwordToggle?.addEventListener("click",()=>{const h=accountPassword.type==="password";accountPassword.type=h?"text":"password";passwordToggle.textContent=h?"○":"◉";});
-changeAvatar?.addEventListener("click",async()=>{if(await getSession()) avatarInput.click();else showAuthToast("Hãy đăng nhập trước.","error");});
-avatarInput?.addEventListener("change",async()=>{
-  const f=avatarInput.files?.[0], s=await getSession(); if(!f||!s)return;
-  if(!f.type.startsWith("image/")) return showAuthToast("Vui lòng chọn file ảnh.","error");
-  if(f.size>2*1024*1024)return showAuthToast("Ảnh nên nhỏ hơn 2 MB.","error");
-  const ext=f.name.split(".").pop().toLowerCase()||"jpg", path=`${s.user.id}/avatar.${ext}`;
-  const {error:ue}=await supabaseClient.storage.from("Avatars").upload(path,f,{upsert:true,contentType:f.type,cacheControl:"3600"});
-  if (ue) {
-  console.error("Avatar upload error:", ue);
-  return showAuthToast(
-    `Upload thất bại: ${ue.message || "Unknown error"}`,
-    "error"
-  );
 }
-  const {data:pd}=supabaseClient.storage.from("Avatars").getPublicUrl(path);
-  const avatarUrl=pd.publicUrl+"?t="+Date.now();
-  const {data:updated,error}=await supabaseClient.from("profiles").update({avatar_url:avatarUrl}).eq("id",s.user.id).select("id,username,email,bio,avatar_url").single();
-  if(error)return showAuthToast("Không thể lưu avatar.","error");
-  renderSignedInAccount(updated); await refreshAccountUI(); showAuthToast("Đã cập nhật ảnh đại diện.","success"); avatarInput.value="";
+
+accountSignIn.addEventListener("click", () => authButton.click());
+retryProfile.addEventListener("click", refreshAccountUI);
+resetAccount.addEventListener("click", resetProfile);
+profileForm.addEventListener("input", () => {
+  profileMessage.textContent = "";
+  updateProfileControls();
 });
-signOutButton?.addEventListener("click",async()=>{
-  const {error}=await supabaseClient.auth.signOut();
-  if(error)return showAuthToast("Đăng xuất thất bại.","error");
-  await refreshAccountUI(); goHome(); showAuthToast("Bạn đã đăng xuất.","success");
+
+profileForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (saveAccount.disabled) return;
+  const username = accountUsername.value.trim();
+  const bio = accountBio.value.trim();
+  const invalid = validateAccountInput(username, bio, "");
+  if (invalid) {
+    profileMessage.textContent = invalid;
+    return;
+  }
+  runAccountAction(profileMessage, "Đang lưu hồ sơ…", async profile => {
+    const { data, error } = await supabaseClient.from("profiles")
+      .update({ username, bio }).eq("id", profile.id).select("username,bio").single();
+    if (error?.code === "23505") return "Tên đăng nhập đã được sử dụng.";
+    if (error || !data) return "Chưa lưu được hồ sơ. Vui lòng thử lại.";
+    if (savedProfile?.id !== profile.id) return;
+    profileRequest++;
+    savedProfile = { ...savedProfile, ...data };
+    accountNamePreview.textContent = data.username;
+    updateAvatars();
+    resetProfile();
+    return "Đã lưu hồ sơ.";
+  });
+});
+
+passwordToggle.addEventListener("change", () => {
+  for (const field of [currentPassword, accountPassword, confirmPassword]) {
+    field.type = passwordToggle.checked ? "text" : "password";
+  }
+});
+passwordSection.addEventListener("toggle", () => {
+  if (!passwordSection.open) clearPasswords();
+  else passwordMessage.textContent = "";
+});
+passwordForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const current = currentPassword.value;
+  const password = accountPassword.value;
+  if (!current || password.trim().length < 6) {
+    passwordMessage.textContent = "Nhập mật khẩu hiện tại và mật khẩu mới có ít nhất 6 ký tự.";
+    return;
+  }
+  if (password === current || password !== confirmPassword.value) {
+    passwordMessage.textContent = password === current
+      ? "Mật khẩu mới phải khác mật khẩu hiện tại."
+      : "Mật khẩu nhập lại chưa khớp.";
+    return;
+  }
+  runAccountAction(passwordMessage, "Đang cập nhật mật khẩu…", async () => {
+    const { error } = await supabaseClient.auth.updateUser({ current_password: current, password });
+    if (error) {
+      if (error.code === "weak_password") return "Hãy chọn mật khẩu mạnh hơn.";
+      if (error.status === 429) return "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.";
+      return "Chưa đổi được mật khẩu. Kiểm tra mật khẩu hiện tại hoặc đăng nhập lại.";
+    }
+    clearPasswords();
+    passwordSection.open = false;
+    return "Đã đổi mật khẩu.";
+  });
+});
+
+changeAvatar.addEventListener("click", () => avatarInput.click());
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files[0];
+  avatarInput.value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) {
+    profileMessage.textContent = "Vui lòng chọn ảnh có dung lượng tối đa 2 MB.";
+    return;
+  }
+  runAccountAction(profileMessage, "Đang tải ảnh…", async profile => {
+    const preview = new Image();
+    preview.src = URL.createObjectURL(file);
+    try {
+      await preview.decode();
+    } catch {
+      return "Không thể đọc ảnh. Hãy chọn ảnh khác.";
+    } finally {
+      URL.revokeObjectURL(preview.src);
+    }
+    const storage = supabaseClient.storage.from("Avatars");
+    const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
+    const path = profile.id + "/avatar-" + crypto.randomUUID() + "." + (ext || "img");
+    const upload = await storage.upload(path, file, { contentType: file.type });
+    if (upload.error) return "Chưa tải được ảnh lên. Vui lòng thử lại.";
+    const avatarUrl = storage.getPublicUrl(path).data.publicUrl;
+    const { data, error } = await supabaseClient.from("profiles")
+      .update({ avatar_url: avatarUrl }).eq("id", profile.id).select("avatar_url").single();
+    if (error || !data) {
+      if (error?.code) await storage.remove([path]);
+      return "Chưa lưu được ảnh đại diện. Vui lòng tải lại hồ sơ.";
+    }
+    if (savedProfile?.id !== profile.id) return;
+    profileRequest++;
+    savedProfile = { ...savedProfile, avatar_url: data.avatar_url };
+    updateAvatars();
+    const prefix = storage.getPublicUrl(profile.id + "/").data.publicUrl;
+    const oldFile = profile.avatar_url?.startsWith(prefix) ? profile.avatar_url.slice(prefix.length) : "";
+    if (/^avatar-[a-f0-9-]+\.[a-z0-9]+$/.test(oldFile)) {
+      await storage.remove([profile.id + "/" + oldFile]);
+    }
+    return "Đã cập nhật ảnh đại diện.";
+  });
+});
+
+signOutButton.addEventListener("click", async () => {
+  if (busy) return;
+  setAccountBusy(true);
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+    profileRequest++;
+    renderAccount(null, null);
+    goHome();
+    showAuthToast("Bạn đã đăng xuất.", "success");
+  } catch {
+    showAuthToast("Đăng xuất thất bại. Vui lòng thử lại.", "error");
+  } finally {
+    setAccountBusy(false);
+  }
 });
 /* Version 1.3 — editable About Me cards */
 
