@@ -12,7 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="script.js"></script>
 <script
-  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
   async
   defer>
 </script>
@@ -757,12 +757,17 @@
         <button class="modal-close" id="closeAuthModal" type="button" aria-label="Close">×</button>
       </div>
 
-      <div class="auth-tabs">
+      <div id="authGate">
+        <div id="accountChallenge" data-sitekey="0x4AAAAAAEPsYEegv0Y5xNQI"></div>
+        <p id="gateStatus" role="status"></p>
+        <button type="button" id="retryChallenge" class="light-button" hidden>Thử lại</button>
+      </div>
+      <div class="auth-tabs" id="authTabs" hidden>
         <button id="signInTab" class="auth-tab active" type="button">Sign In</button>
         <button id="signUpTab" class="auth-tab" type="button">Sign Up</button>
       </div>
 
-      <form id="authForm" novalidate>
+      <form id="authForm" novalidate hidden>
         <label class="modal-field">
           <span id="authIdentityLabel">Username hoặc Gmail</span>
           <input id="authIdentity" type="text" autocomplete="username" placeholder="Username">
@@ -794,12 +799,7 @@
                 placeholder="Confirm Password">
         </label>
 
-        <p id="authHint" class="auth-hint">Đăng nhập bằng Username hoặc Gmail đã lưu trong tài khoản.</p>
-<div
-  class="cf-turnstile auth-signup-only"
-  data-sitekey="0x4AAAAAAEPsYEegv0Y5xNQI"
-  data-action="signup">
-</div>
+        <p id="authHint" class="auth-hint" role="status"></p>
         <button id="authSubmit" class="dark-button auth-submit" type="submit">Sign In <span>↗</span></button>
       </form>
     </div>

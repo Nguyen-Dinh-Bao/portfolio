@@ -1289,21 +1289,6 @@ passwordToggle?.addEventListener("click",()=>{const h=accountPassword.type==="pa
 changeAvatar?.addEventListener("click",async()=>{if(await getSession()) avatarInput.click();else showAuthToast("Hãy đăng nhập trước.","error");});
 avatarInput?.addEventListener("change",async()=>{
   const f=avatarInput.files?.[0], s=await getSession(); if(!f||!s)return;
-  console.log("AVATAR USER ID:", s.user.id);
-console.log("AVATAR EMAIL:", s.user.email);
-console.log("AVATAR PATH:", `${s.user.id}/avatar.jpg`);
-
-const { data: authData, error: authError } =
-  await supabaseClient.auth.getUser();
-
-console.log("AUTH USER ID:", authData?.user?.id);
-console.log("AUTH ERROR:", authError);
-const { data: sessionData } = await supabaseClient.auth.getSession();
-
-console.log(
-  "AUTH ROLE:",
-  sessionData?.session?.user?.role
-);
   if(!f.type.startsWith("image/")) return showAuthToast("Vui lòng chọn file ảnh.","error");
   if(f.size>2*1024*1024)return showAuthToast("Ảnh nên nhỏ hơn 2 MB.","error");
   const ext=f.name.split(".").pop().toLowerCase()||"jpg", path=`${s.user.id}/avatar.${ext}`;
@@ -1862,144 +1847,226 @@ const authPasswordToggle=document.getElementById("authPasswordToggle");
 const authSubmit=document.getElementById("authSubmit");
 const authIdentityLabel=document.getElementById("authIdentityLabel");
 const authHint=document.getElementById("authHint");
-let authMode="signin";
+const authGate = document.getElementById("authGate");
+const authTabs = document.getElementById("authTabs");
+const challenge = document.getElementById("accountChallenge");
+const gateStatus = document.getElementById("gateStatus");
+const retryChallenge = document.getElementById("retryChallenge");
+let authMode = "signin";
+let generation = 0;
+let widgetId;
+let verifiedUntil = 0;
+let submitting = false;
 
-function setAuthMode(mode){
-  authMode=mode;
+function setAuthMode(mode) {
+  authMode = mode;
   const signup = mode === "signup";
-  signupOnlyFields.forEach(field=>{
-    field.style.display = signup ? "block" : "none";
+  authForm.reset();
+  signupOnlyFields.forEach(field => {
+    field.hidden = !signup;
+    field.querySelector("input").disabled = !signup;
   });
-  signInTab.classList.toggle("active",!signup); signUpTab.classList.toggle("active",signup);
+  signInTab.classList.toggle("active", !signup);
+  signUpTab.classList.toggle("active", signup);
   authTitle.textContent = signup ? "Sign Up" : "Sign In";
-  authIdentityLabel.textContent =
-    signup
-        ? "Username"
-        : "Username hoặc Gmail";
-
-authIdentity.placeholder = "Username";
- authSubmit.innerHTML =
-    signup
-        ? 'Sign Up <span>↗</span>'
-        : 'Sign In <span>↗</span>';
-  authIdentityLabel.textContent=signup?"Username":"Username hoặc Gmail";
-  authIdentity.placeholder=signup?"Username":"Username hoặc Gmail";
-  authHint.textContent=signup?"Username 3–30 ký tự. Gmail sẽ được dùng cho tài khoản Supabase.":"Đăng nhập bằng Username hoặc Gmail.";
-  authIdentity.value="";authPassword.value="";authPassword.type="password";authPasswordToggle.textContent="◉";
-}
-function openAuth(mode="signin"){setAuthMode(mode);authModal.classList.add("open");authModal.setAttribute("aria-hidden","false");setTimeout(()=>authIdentity.focus(),50);}
-function closeAuth(){authModal.classList.remove("open");authModal.setAttribute("aria-hidden","true");}
-authButton.addEventListener("click",()=>openAuth("signin"));
-userAvatarButton.addEventListener("click",()=>document.querySelector('[data-target="settings"]')?.click());
-closeAuthModal.addEventListener("click",closeAuth);
-authModal.addEventListener("click",e=>{if(e.target===authModal)closeAuth();});
-signInTab.addEventListener("click",()=>setAuthMode("signin"));
-signUpTab.addEventListener("click",()=>setAuthMode("signup"));
-authPasswordToggle.addEventListener("click",()=>{const h=authPassword.type==="password";authPassword.type=h?"text":"password";authPasswordToggle.textContent=h?"○":"◉";});
-
-authForm.addEventListener("submit",async e=>{
-  e.preventDefault();
-  const identity = authIdentity.value.trim();
-  const email = authEmail.value.trim();
-  const password = authPassword.value;
-  const confirmPassword = authConfirmPassword.value;
-  if(authMode==="signup"){
-    if(!email){
-    return showAuthToast("Vui lòng nhập Email.","error");
-    }
-
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    return showAuthToast("Email không hợp lệ.","error");
-    }
-    if(password !== confirmPassword){
-    return showAuthToast("Mật khẩu xác nhận không khớp.","error");
-    }
-    if(!/^[A-Za-z0-9_.-]{3,30}$/.test(identity))return showAuthToast("Username không hợp lệ.","error");
-    if(password.length<6)return showAuthToast("Password phải có ít nhất 6 ký tự.","error");
-    if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))return showAuthToast("Gmail chưa đúng định dạng.","error");
-    const turnstileToken =
-  authForm.querySelector(
-    'input[name="cf-turnstile-response"]'
-  )?.value;
-
-if (!turnstileToken) {
-  return showAuthToast(
-    "Vui lòng hoàn thành Cloudflare Turnstile.",
-    "error"
-  );
+  authIdentityLabel.textContent = signup ? "Tên đăng nhập" : "Tên đăng nhập hoặc email";
+  authIdentity.placeholder = authIdentityLabel.textContent;
+  authPassword.type = "password";
+  authPassword.autocomplete = signup ? "new-password" : "current-password";
+  authPasswordToggle.textContent = "◉";
+  authSubmit.textContent = signup ? "Đăng ký ↗" : "Đăng nhập ↗";
+  authHint.classList.remove("error");
+  authHint.textContent = signup
+    ? "Tên đăng nhập từ 3–30 ký tự. Bạn sẽ nhận email xác nhận sau khi đăng ký."
+    : "Nhập tên đăng nhập hoặc email đã đăng ký.";
+  authIdentity.focus();
 }
 
-let turnstileVerification;
+function clearChallenge() {
+  generation++;
+  verifiedUntil = 0;
+  if (widgetId != null) window.turnstile?.remove(widgetId);
+  widgetId = undefined;
+  challenge.replaceChildren();
+}
 
-try {
-  const response = await fetch(
-    "https://contactkinz-turnstile-api.peterschrodinger0909.workers.dev/",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        token: turnstileToken
-      })
+function beginChallenge() {
+  clearChallenge();
+  const attempt = generation;
+  authTitle.textContent = "Xác minh";
+  authForm.reset();
+  authForm.hidden = authTabs.hidden = true;
+  authGate.hidden = false;
+  retryChallenge.hidden = true;
+  gateStatus.textContent = "Vui lòng hoàn thành xác minh Cloudflare để tiếp tục.";
+
+  function fail(message) {
+    if (generation !== attempt) return;
+    clearChallenge();
+    gateStatus.textContent = message;
+    retryChallenge.hidden = false;
+  }
+
+  async function verify(token) {
+    if (generation !== attempt) return;
+    gateStatus.textContent = "Đang xác minh…";
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/verify-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
+        body: JSON.stringify({ token }),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok || (await response.json()).success !== true) {
+        return fail("Xác minh chưa thành công. Vui lòng thử lại.");
+      }
+      if (generation !== attempt) return;
+      clearChallenge();
+      verifiedUntil = Date.now() + 300000;
+      authGate.hidden = true;
+      authTabs.hidden = authForm.hidden = false;
+      setAuthMode("signin");
+    } catch {
+      fail("Không thể kết nối dịch vụ xác minh. Vui lòng thử lại.");
     }
-  );
+  }
 
-  turnstileVerification =
-    await response.json();
-
-} catch (error) {
-  console.error(
-    "Turnstile Worker error:",
-    error
-  );
-
-  return showAuthToast(
-    "Không thể xác minh bảo mật. Vui lòng thử lại.",
-    "error"
-  );
-}
-
-if (!turnstileVerification?.success) {
-  return showAuthToast(
-    "Xác minh Cloudflare thất bại. Vui lòng thử lại.",
-    "error"
-  );
-}
-    const {data,error}=await supabaseClient.auth.signUp({
-    email:email.trim(),
-    password,
-    options:{
-        emailRedirectTo:"https://nguyen-dinh-bao.github.io/portfolio/",
-        data:{
-            username:identity
+  if (!window.turnstile) return fail("Cloudflare chưa tải xong. Vui lòng thử lại.");
+  try {
+    widgetId = window.turnstile.render(challenge, {
+        sitekey: challenge.dataset.sitekey,
+        action: "account",
+        size: "flexible",
+        retry: "never",
+        callback: verify,
+        "expired-callback": () => fail("Xác minh đã hết hạn."),
+        "error-callback": code => {
+          fail(String(code) === "110200"
+            ? "Tên miền này chưa được phép dùng Turnstile."
+            : "Cloudflare chưa thể xác minh. Vui lòng thử lại.");
+          return true;
         }
-    }
+    });
+  } catch {
+    fail("Không thể tải bước xác minh.");
+  }
+}
+
+function closeAuth() {
+  clearChallenge();
+  authForm.reset();
+  authForm.hidden = authTabs.hidden = true;
+  authModal.classList.remove("open");
+  authModal.setAttribute("aria-hidden", "true");
+}
+
+function goHome() {
+  document.getElementById("about").scrollIntoView();
+}
+
+authButton.addEventListener("click", () => {
+  authModal.classList.add("open");
+  authModal.setAttribute("aria-hidden", "false");
+  beginChallenge();
 });
-    if(error){
-    console.error(error);
-    return showAuthToast(error.message,"error");
+userAvatarButton.addEventListener("click", () => {
+  document.querySelector('.nav-link[href="#settings"]').click();
+  document.querySelector('.settings-tab[data-panel="account"]').click();
+});
+retryChallenge.addEventListener("click", beginChallenge);
+closeAuthModal.addEventListener("click", closeAuth);
+authModal.addEventListener("click", event => {
+  if (event.target === authModal && !submitting) closeAuth();
+});
+signInTab.addEventListener("click", () => setAuthMode("signin"));
+signUpTab.addEventListener("click", () => setAuthMode("signup"));
+authPasswordToggle.addEventListener("click", () => {
+  const show = authPassword.type === "password";
+  authPassword.type = show ? "text" : "password";
+  authPasswordToggle.textContent = show ? "○" : "◉";
+});
+
+function authError(message) {
+  authHint.classList.add("error");
+  authHint.textContent = message;
+}
+
+async function registerAccount(username, email, password) {
+  const validation = validateAccountInput(username, "", password);
+  if (validation) return authError(validation);
+  if (!email || !authEmail.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return authError("Email không hợp lệ.");
+  }
+  if (password !== authConfirmPassword.value) return authError("Mật khẩu xác nhận không khớp.");
+
+  const existing = await supabaseClient.from("profiles").select("id").eq("username", username).maybeSingle();
+  if (existing.error) return authError("Không thể kiểm tra tên đăng nhập. Vui lòng thử lại.");
+  if (existing.data) return authError("Tên đăng nhập đã được sử dụng.");
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email, password,
+    options: {
+      emailRedirectTo: new URL(".", location.href).href,
+      data: { username }
     }
-    if(!data.user)return showAuthToast("Không thể tạo tài khoản.","error");
-    closeAuth();
-    if(data.session){await refreshAccountUI();goHome();showAuthToast("Bạn đã đăng kí thành công.","success");}
-    else showAuthToast("Đăng kí thành công. Hãy xác nhận Gmail rồi đăng nhập.","success");
-    return;
-  }
-  let loginEmail = identity;
-  if(!identity.includes("@")){
-    const {data,error}=await supabaseClient.from("profiles").select("email").eq("username",identity).maybeSingle();
-    if(error||!data?.email)return showAuthToast("Thông tin đăng nhập chưa chính xác","error");
-    loginEmail = data.email;
-  }
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: loginEmail,
-    password
   });
-  if(error||!data.session)return showAuthToast("Thông tin đăng nhập chưa chính xác","error");
-  closeAuth();await refreshAccountUI();goHome();showAuthToast("Bạn đã đăng nhập thành công","success");
+  if (error || !data.user) {
+    return authError(error?.status === 429
+      ? "Đã đạt giới hạn gửi email. Vui lòng thử lại sau."
+      : "Chưa thể đăng ký. Kiểm tra thông tin hoặc thử lại sau.");
+  }
+  if (data.session) return finishSignIn();
+  setAuthMode("signin");
+  authIdentity.value = email;
+  authHint.textContent = "Nếu email đủ điều kiện đăng ký, hãy mở thư xác nhận của KINZ hoặc Supabase, kiểm tra cả thư rác, rồi đăng nhập.";
+  authPassword.focus();
+}
+
+async function finishSignIn() {
+  closeAuth();
+  goHome();
+  showAuthToast("Bạn đã đăng nhập thành công.", "success");
+}
+
+async function loginAccount(identity, password) {
+  let email = identity;
+  const invalid = "Tên đăng nhập, email hoặc mật khẩu chưa đúng.";
+  if (!identity.includes("@")) {
+    const { data, error } = await supabaseClient.from("profiles")
+      .select("email").eq("username", identity).maybeSingle();
+    if (error) return authError("Không thể kiểm tra tài khoản. Vui lòng thử lại.");
+    if (!data?.email) return authError(invalid);
+    email = data.email;
+  }
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error?.code === "email_not_confirmed") return authError("Vui lòng xác nhận email trước khi đăng nhập.");
+  if (error?.status === 429) return authError("Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.");
+  if (error || !data.session) return authError(invalid);
+  await finishSignIn();
+}
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (submitting || authForm.hidden) return;
+  if (Date.now() >= verifiedUntil) return beginChallenge();
+  const identity = authIdentity.value.trim();
+  const password = authPassword.value;
+  if (!identity || !password) return authError("Vui lòng điền đầy đủ thông tin.");
+
+  const controls = [authSubmit, signInTab, signUpTab, closeAuthModal];
+  submitting = true;
+  controls.forEach(control => control.disabled = true);
+  try {
+    if (authMode === "signup") await registerAccount(identity, authEmail.value.trim(), password);
+    else await loginAccount(identity, password);
+  } catch {
+    authError("Không thể kết nối Supabase. Vui lòng thử lại.");
+  } finally {
+    submitting = false;
+    controls.forEach(control => control.disabled = false);
+  }
 });
-function updateAuthUI(){refreshAccountUI();}
+
 supabaseClient.auth.onAuthStateChange(() => {
   // Supabase also emits INITIAL_SESSION when the client starts.
   setTimeout(refreshAccountUI, 0);

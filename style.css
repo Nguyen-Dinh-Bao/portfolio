@@ -1472,8 +1472,19 @@ body[data-role="user"] .owner-only{
 body[data-role="owner"] .owner-only{
     display:initial;
 }
-.auth-signup-only{
-    display:none;
+#authModal [hidden] {
+  display: none !important;
+}
+
+#gateStatus {
+  margin: 14px 0;
+  font-size: .9rem;
+}
+
+#authHint.error {
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 700;
 }
 .avatar-ring{
     position: relative;
