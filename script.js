@@ -14,18 +14,23 @@ function updatePageUI() {
       ? Math.min(scrollTop / height, 1)
       : 0;
 
-  progress.style.width =
-    `${progressValue * 100}%`;
+  progress.style.transform = `scaleX(${progressValue})`;
 
   navbar.classList.toggle(
     "scrolled",
     scrollTop > 10
   );
 
+  if (body.classList.contains("dark")) {
+    updateDarkBackground(progressValue);
+  } else {
+    updateLightBackground(progressValue);
+  }
+}
 
-  /* ==================================
-     LIGHT — POSITION
-  ================================== */
+const root = document.documentElement;
+
+function updateLightBackground(progressValue) {
 
   const l1x =
     50 +
@@ -95,88 +100,6 @@ function updatePageUI() {
   const l4h =
     48 +
     progressValue * 18;
-
-
-  /* ==================================
-     DARK — POSITION
-  ================================== */
-
-  const d1x =
-    6 +
-    Math.sin(progressValue * Math.PI * 1.5) * 30;
-
-  const d1y =
-    38 +
-    progressValue * 42;
-
-  const d2x =
-    65 -
-    progressValue * 58;
-
-  const d2y =
-    76 -
-    progressValue * 38;
-
-  const d3x =
-    20 +
-    progressValue * 58;
-
-  const d3y =
-    108 -
-    progressValue * 70;
-
-  const d4x =
-    84 -
-    progressValue * 62;
-
-  const d4y =
-    -5 +
-    progressValue * 50;
-
-
-  /* ==================================
-     DARK — SHAPE
-  ================================== */
-
-  const d1w =
-    65 +
-    Math.sin(progressValue * Math.PI) * 18;
-
-  const d1h =
-    58 -
-    progressValue * 12;
-
-  const d2w =
-    58 +
-    progressValue * 20;
-
-  const d2h =
-    50 +
-    Math.sin(progressValue * Math.PI) * 15;
-
-  const d3w =
-    70 -
-    progressValue * 18;
-
-  const d3h =
-    42 +
-    progressValue * 20;
-
-  const d4w =
-    78 +
-    Math.sin(progressValue * Math.PI) * 16;
-
-  const d4h =
-    48 -
-    progressValue * 12;
-
-
-  /* ==================================
-     APPLY LIGHT
-  ================================== */
-
-  const root =
-    document.documentElement;
 
   root.style.setProperty(
     "--l1-x",
@@ -260,12 +183,78 @@ function updatePageUI() {
     "--l4-h",
     `${l4h}%`
   );
+}
+
+function updateDarkBackground(progressValue) {
+
+  const d1x =
+    6 +
+    Math.sin(progressValue * Math.PI * 1.5) * 30;
+
+  const d1y =
+    38 +
+    progressValue * 42;
+
+  const d2x =
+    65 -
+    progressValue * 58;
+
+  const d2y =
+    76 -
+    progressValue * 38;
+
+  const d3x =
+    20 +
+    progressValue * 58;
+
+  const d3y =
+    108 -
+    progressValue * 70;
+
+  const d4x =
+    84 -
+    progressValue * 62;
+
+  const d4y =
+    -5 +
+    progressValue * 50;
 
 
   /* ==================================
-     APPLY DARK
+     DARK — SHAPE
   ================================== */
 
+  const d1w =
+    65 +
+    Math.sin(progressValue * Math.PI) * 18;
+
+  const d1h =
+    58 -
+    progressValue * 12;
+
+  const d2w =
+    58 +
+    progressValue * 20;
+
+  const d2h =
+    50 +
+    Math.sin(progressValue * Math.PI) * 15;
+
+  const d3w =
+    70 -
+    progressValue * 18;
+
+  const d3h =
+    42 +
+    progressValue * 20;
+
+  const d4w =
+    78 +
+    Math.sin(progressValue * Math.PI) * 16;
+
+  const d4h =
+    48 -
+    progressValue * 12;
   root.style.setProperty(
     "--d1-x",
     `${d1x}%`
@@ -349,8 +338,6 @@ function updatePageUI() {
     `${d4h}%`
   );
 }
-window.addEventListener("scroll", updatePageUI, { passive: true });
-updatePageUI();
 
 const themeToggle = document.getElementById("themeToggle");
 const savedTheme = localStorage.getItem("bao-theme");
@@ -383,43 +370,35 @@ navLinks.querySelectorAll("a").forEach(link => {
 const sections = [...document.querySelectorAll("main section[id]")];
 const navItems = [...document.querySelectorAll(".nav-link")];
 
-function updateActiveNav() {
-  const scrollPosition =
-    window.scrollY + window.innerHeight * 0.25;
+let activeSection;
+let pageFramePending = false;
 
-  let currentSection = sections[0];
+function updateViewport() {
+  pageFramePending = false;
+  const position = window.scrollY + window.innerHeight * 0.25;
+  let current = sections[0];
+  for (const section of sections) {
+    if (section.offsetTop <= position) current = section;
+  }
 
-  sections.forEach(section => {
-    const sectionTop =
-      section.offsetTop;
-
-    if (sectionTop <= scrollPosition) {
-      currentSection = section;
-    }
-  });
-
-  if (!currentSection) return;
-
-  navItems.forEach(item => {
-    item.classList.toggle(
-      "active",
-      item.getAttribute("href") === `#${currentSection.id}`
-    );
-  });
+  updatePageUI();
+  if (!current || current === activeSection) return;
+  activeSection = current;
+  for (const item of navItems) {
+    item.classList.toggle("active", item.hash === "#" + current.id);
+  }
 }
 
-window.addEventListener(
-  "scroll",
-  updateActiveNav,
-  { passive: true }
-);
+function scheduleViewportUpdate() {
+  if (pageFramePending) return;
+  pageFramePending = true;
+  requestAnimationFrame(updateViewport);
+}
 
-window.addEventListener(
-  "resize",
-  updateActiveNav
-);
-
-updateActiveNav();
+window.addEventListener("scroll", scheduleViewportUpdate, { passive: true });
+window.addEventListener("resize", scheduleViewportUpdate);
+themeToggle.addEventListener("change", scheduleViewportUpdate);
+updateViewport();
 
 const revealObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach(entry => {
@@ -494,180 +473,29 @@ async function loadDashboardStats() {
   const userId = session.user.id;
   const isOwner = currentUserRole === "owner";
 
-  const [
-    journeyResult,
-    likeResult,
-    commentResult,
-    feedbackResult
-  ] = await Promise.all([
+  function countRows(table) {
+    const query = supabaseClient.from(table).select("id", { count: "exact", head: true });
+    return isOwner ? query : query.eq("user_id", userId);
+  }
 
-    // Journey
-    supabaseClient
-      .from("journey_images")
-      .select("id", {
-        count: "exact",
-        head: true
-      }),
-
-    // Likes
-    supabaseClient
-      .from("journey_likes")
-      .select("id", {
-        count: "exact",
-        head: true
-      }),
-
-    // Comments
-    supabaseClient
-      .from("journey_comments")
-      .select("id", {
-        count: "exact",
-        head: true
-      }),
-
-    // Feedback
-    supabaseClient
-      .from("feedback")
-      .select("id", {
-        count: "exact",
-        head: true
-      })
-
+  const results = await Promise.all([
+    isOwner ? countRows("journey_images") : null,
+    countRows("journey_likes"),
+    countRows("journey_comments"),
+    countRows("feedback")
   ]);
 
-  if (
-    journeyResult.error ||
-    likeResult.error ||
-    commentResult.error ||
-    feedbackResult.error
-  ) {
-
-    console.error(
-      "Dashboard Stats error:",
-      {
-        journey: journeyResult.error,
-        likes: likeResult.error,
-        comments: commentResult.error,
-        feedback: feedbackResult.error
-      }
-    );
-
-    showAuthToast(
-      "Không thể tải thống kê Dashboard.",
-      "error"
-    );
-
+  const failed = results.find(result => result?.error);
+  if (failed) {
+    console.error("Dashboard Stats error:", failed.error);
+    showAuthToast(isOwner ? "Không thể tải thống kê Dashboard." : "Không thể tải thống kê cá nhân.", "error");
     return;
   }
 
-  /*
-   * OWNER
-   * → Tất cả statistics là TOTAL
-   */
-  if (isOwner) {
-
-    if (dashboardJourneyCount) {
-      dashboardJourneyCount.textContent =
-        journeyResult.count ?? 0;
-    }
-
-    if (dashboardLikeCount) {
-      dashboardLikeCount.textContent =
-        likeResult.count ?? 0;
-    }
-
-    if (dashboardCommentCount) {
-      dashboardCommentCount.textContent =
-        commentResult.count ?? 0;
-    }
-
-    if (dashboardFeedbackCount) {
-      dashboardFeedbackCount.textContent =
-        feedbackResult.count ?? 0;
-    }
-
-    return;
-  }
-
-  /*
-   * USER
-   * → Journey = —
-   * → các statistic còn lại phải là của chính User
-   */
-
-  const [
-    personalLikeResult,
-    personalCommentResult,
-    personalFeedbackResult
-  ] = await Promise.all([
-
-    supabaseClient
-      .from("journey_likes")
-      .select("id", {
-        count: "exact",
-        head: true
-      })
-      .eq("user_id", userId),
-
-    supabaseClient
-      .from("journey_comments")
-      .select("id", {
-        count: "exact",
-        head: true
-      })
-      .eq("user_id", userId),
-
-    supabaseClient
-      .from("feedback")
-      .select("id", {
-        count: "exact",
-        head: true
-      })
-      .eq("user_id", userId)
-
-  ]);
-
-  if (
-    personalLikeResult.error ||
-    personalCommentResult.error ||
-    personalFeedbackResult.error
-  ) {
-
-    console.error(
-      "Personal Dashboard Stats error:",
-      {
-        likes: personalLikeResult.error,
-        comments: personalCommentResult.error,
-        feedback: personalFeedbackResult.error
-      }
-    );
-
-    showAuthToast(
-      "Không thể tải thống kê cá nhân.",
-      "error"
-    );
-
-    return;
-  }
-
-  if (dashboardJourneyCount) {
-    dashboardJourneyCount.textContent = "—";
-  }
-
-  if (dashboardLikeCount) {
-    dashboardLikeCount.textContent =
-      personalLikeResult.count ?? 0;
-  }
-
-  if (dashboardCommentCount) {
-    dashboardCommentCount.textContent =
-      personalCommentResult.count ?? 0;
-  }
-
-  if (dashboardFeedbackCount) {
-    dashboardFeedbackCount.textContent =
-      personalFeedbackResult.count ?? 0;
-  }
+  const counters = [dashboardJourneyCount, dashboardLikeCount, dashboardCommentCount, dashboardFeedbackCount];
+  counters.forEach((counter, index) => {
+    if (counter) counter.textContent = results[index] ? results[index].count ?? 0 : "—";
+  });
 }
 function updateFeedback() {
   const length = feedbackInput.value.trim().length;
@@ -900,10 +728,7 @@ async function loadPortfolio() {
 
   return data;
 }
-(async () => {
-    const portfolio = await loadPortfolio();
-    console.log("PORTFOLIO:", portfolio);
-})();
+
 let currentUserRole = "visitor";
 
 function applyRoleUI(role) {
@@ -948,9 +773,7 @@ async function isVisitor() {
     return (await getCurrentRole()) === "visitor";
 }
 
-async function updatePermissionUI() {
-    document.body.dataset.role = await getCurrentRole();
-}
+
 function renderSignedInAccount(profile) {
   if (!profile) {
     changePortfolioAvatar.hidden = true;
@@ -982,6 +805,7 @@ accountNamePreview.textContent =
 }
 async function refreshAccountUI() {
   const profile = await getCurrentProfile();
+  body.dataset.role = profile ? profile.role || "user" : "visitor";
   const avatarBtn = document.getElementById("userAvatarButton");
   const authBtn = document.getElementById("authButton");
   const navAvatar = document.getElementById("navAvatar");
@@ -1413,7 +1237,7 @@ saveAccount?.addEventListener("click", async () => {
 
     await refreshAccountUI();
 
-    await updatePermissionUI();
+
 
 
     /*
@@ -1817,8 +1641,7 @@ let editingCardId = null;
 
 async function renderInfoCards() {
   const grid = document.querySelector(".about-grid");
-  grid.innerHTML = "";
-const portfolio = await loadPortfolio();
+  const portfolio = await loadPortfolio();
 
 if (!portfolio) {
     showToast("Không thể tải Portfolio.");
@@ -1868,6 +1691,7 @@ tiktokLink.href =
     }
 ];
 
+const cards = document.createDocumentFragment();
 infoCards.forEach((card, index) => {
     const article = document.createElement("article");
     article.className = "info-card editable-info-card";
@@ -1884,8 +1708,9 @@ infoCards.forEach((card, index) => {
   <p class="info-text">${escapeHTML(card.text)}</p>
 `;
 
-    grid.appendChild(article);
+    cards.appendChild(article);
 });
+grid.replaceChildren(cards);
 }
 
 function escapeHTML(value) {
@@ -2175,16 +2000,10 @@ if (!turnstileVerification?.success) {
   closeAuth();await refreshAccountUI();goHome();showAuthToast("Bạn đã đăng nhập thành công","success");
 });
 function updateAuthUI(){refreshAccountUI();}
-(async()=>{
-  supabaseClient.auth.onAuthStateChange(()=>{
-    setTimeout(async()=>{
-        await refreshAccountUI();
-        await updatePermissionUI();
-    },0);
-  },0);
-   await refreshAccountUI();
-  await updatePermissionUI();
-})();
+supabaseClient.auth.onAuthStateChange(() => {
+  // Supabase also emits INITIAL_SESSION when the client starts.
+  setTimeout(refreshAccountUI, 0);
+});
 function activatePortfolioTab(tab) {
 
   const tabs = [
@@ -2269,21 +2088,20 @@ const cancelJourneyUpload =
 const confirmJourneyUpload =
   document.getElementById("confirmJourneyUpload");
 
-  async function loadJourneyImages() {
-
+async function loadJourneyImages() {
   if (!journeyGallery) return;
 
-  journeyGallery.innerHTML = "";
-
-  const { data, error } = await supabaseClient
+  const images = await supabaseClient
     .from("journey_images")
-    .select("*")
-    .order("sort_order", {
-      ascending: true
-    })
-    .order("created_at", {
-      ascending: true
-    });
+    .select("id,image_url,caption")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  renderJourneyImages(images);
+  return images;
+}
+
+function renderJourneyImages({ data, error }) {
 
   if (error) {
 
@@ -2314,6 +2132,7 @@ const confirmJourneyUpload =
     return;
   }
 
+  const fragment = document.createDocumentFragment();
   data.forEach((item) => {
 
     const article =
@@ -2325,7 +2144,7 @@ const confirmJourneyUpload =
       <div class="journey-image-wrap">
 
         <img
-          class="journey-image"
+          class="journey-image" decoding="async"
           src="${escapeHTML(item.image_url)}"
           alt="${escapeHTML(item.caption || "My Journey image")}"
           loading="lazy">
@@ -2427,9 +2246,9 @@ const confirmJourneyUpload =
 </div>
     `;
 
-    journeyGallery.appendChild(article);
-
+    fragment.appendChild(article);
   });
+  journeyGallery.replaceChildren(fragment);
 }
 async function loadJourneyLikeCounts() {
 
@@ -2528,92 +2347,41 @@ function getJourneyVisitorId() {
 
   return visitorId;
 }
-async function getJourneyLikeState(journeyId) {
+function setJourneyLiked(button, liked) {
+  button.classList.toggle("liked", liked);
+  const heart = button.querySelector(".journey-heart");
+  if (heart) heart.textContent = liked ? "♥" : "♡";
+}
 
-  const session =
-    await getSession();
+async function updateJourneyLikeStates() {
+  const buttons = [...journeyGallery.querySelectorAll(".journey-like-button")];
+  if (!buttons.length) return;
+  const session = await getSession();
+  const userId = session?.user?.id;
+  const identity = userId || getJourneyVisitorId();
 
-  if (session?.user) {
-
-    const { data, error } =
-      await supabaseClient
-        .from("journey_likes")
-        .select("id")
-        .eq("journey_id", journeyId)
-        .eq("user_id", session.user.id)
-        .maybeSingle();
+  // Bound URL length even when the gallery contains hundreds of UUIDs.
+  const batchSize = 40;
+  const batches = [];
+  for (let start = 0; start < buttons.length; start += batchSize) {
+    batches.push(buttons.slice(start, start + batchSize));
+  }
+  await Promise.all(batches.map(async batch => {
+    const { data, error } = await supabaseClient
+      .from("journey_likes")
+      .select("journey_id")
+      .eq(userId ? "user_id" : "visitor_id", identity)
+      .in("journey_id", batch.map(button => button.dataset.id));
 
     if (error) {
-
-      console.error(
-        "Journey user like state error:",
-        error
-      );
-
-      return null;
+      console.error("Journey like state error:", error);
+      return;
     }
-
-    return !!data;
-  }
-
-  const visitorId =
-    getJourneyVisitorId();
-
-  const { data, error } =
-    await supabaseClient
-      .from("journey_likes")
-      .select("id")
-      .eq("journey_id", journeyId)
-      .eq("visitor_id", visitorId)
-      .maybeSingle();
-
-  if (error) {
-
-    console.error(
-      "Journey visitor like state error:",
-      error
-    );
-
-    return null;
-  }
-
-  return !!data;
-}
-async function updateJourneyLikeStates() {
-
-  const buttons =
-    document.querySelectorAll(
-      ".journey-like-button"
-    );
-
-  for (const button of buttons) {
-
-    const journeyId =
-      button.dataset.id;
-
-    const liked =
-      await getJourneyLikeState(journeyId);
-
-    if (liked === null) continue;
-
-    button.classList.toggle(
-      "liked",
-      liked
-    );
-
-    const heart =
-      button.querySelector(
-        ".journey-heart"
-      );
-
-    if (heart) {
-
-      heart.textContent =
-        liked ? "♥" : "♡";
-
+    const liked = new Set(data.map(row => String(row.journey_id)));
+    for (const button of batch) {
+      setJourneyLiked(button, liked.has(button.dataset.id));
     }
-
-  }
+  }));
 }
 async function canCommentOnJourney() {
 
@@ -3533,9 +3301,8 @@ const { error } =
 
       }
 
+      setJourneyLiked(button, !existingLike);
       await loadJourneyLikeCounts();
-
-      await updateJourneyLikeStates();
 
     } finally {
 
@@ -3545,32 +3312,20 @@ const { error } =
 
   }
 );
-async function updateJourneyOwnerUI() {
-
-  if (!journeyOwnerControls) return;
-
-  const owner = await isOwner();
-
-  journeyOwnerControls.hidden = !owner;
-
-  if (owner) {
-    await renderJourneyOwnerList();
-  }
-
+async function refreshJourney() {
+  const [images, owner] = await Promise.all([loadJourneyImages(), isOwner()]);
+  if (journeyOwnerControls) journeyOwnerControls.hidden = !owner;
+  if (owner && images) renderJourneyOwnerList(images);
+  if (!images?.data?.length) return;
+  await Promise.all([
+    loadJourneyLikeCounts(),
+    loadJourneyCommentCounts(),
+    updateJourneyLikeStates()
+  ]);
 }
-async function renderJourneyOwnerList() {
 
+function renderJourneyOwnerList({ data, error }) {
   if (!journeyOwnerList) return;
-
-  const { data, error } = await supabaseClient
-    .from("journey_images")
-    .select("*")
-    .order("sort_order", {
-      ascending: true
-    })
-    .order("created_at", {
-      ascending: true
-    });
 
   if (error) {
 
@@ -3610,7 +3365,7 @@ async function renderJourneyOwnerList() {
 
     row.innerHTML = `
       <img
-        class="journey-owner-thumb"
+        class="journey-owner-thumb" loading="lazy" decoding="async"
         src="${escapeHTML(item.image_url)}"
         alt="Journey ${index + 1}">
 
@@ -3888,8 +3643,7 @@ if (moveUpButton || moveDownButton) {
     "success"
   );
 
-  await loadJourneyImages();
-  await renderJourneyOwnerList();
+  await refreshJourney();
 
   return;
 }
@@ -3972,8 +3726,7 @@ if (moveUpButton || moveDownButton) {
         "success"
       );
 
-      await loadJourneyImages();
-      await renderJourneyOwnerList();
+      await refreshJourney();
 
       return;
     }
@@ -4075,8 +3828,7 @@ if (moveUpButton || moveDownButton) {
         "success"
       );
 
-      await loadJourneyImages();
-      await renderJourneyOwnerList();
+      await refreshJourney();
 
     }
 
@@ -4310,9 +4062,7 @@ confirmJourneyUpload?.addEventListener(
 
       journeyUploadForm.hidden = true;
 
-      await loadJourneyImages();
-
-      await renderJourneyOwnerList();
+      await refreshJourney();
 
     } catch (error) {
 
@@ -4338,15 +4088,7 @@ openJourney?.addEventListener(
   "click",
   async () => {
 
-    await loadJourneyImages();
-
-    await loadJourneyLikeCounts();
-    
-    await loadJourneyCommentCounts();
-
-    await updateJourneyLikeStates();
-
-    await updateJourneyOwnerUI();
+    await refreshJourney();
 
     journeyModal?.classList.add("open");
 
@@ -4414,29 +4156,18 @@ document.addEventListener(
    AMBIENT MOUSE LIGHT
 ========================= */
 
-document.addEventListener(
-  "pointermove",
-  (event) => {
+let pointerFramePending = false;
+let pointerX = 0;
+let pointerY = 0;
 
-    const x =
-      (event.clientX /
-        window.innerWidth) *
-      100;
-
-    const y =
-      (event.clientY /
-        window.innerHeight) *
-      100;
-
-    document.body.style.setProperty(
-      "--mouse-x",
-      `${x}%`
-    );
-
-    document.body.style.setProperty(
-      "--mouse-y",
-      `${y}%`
-    );
-
-  }
-);
+document.addEventListener("pointermove", event => {
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  if (pointerFramePending) return;
+  pointerFramePending = true;
+  requestAnimationFrame(() => {
+    pointerFramePending = false;
+    body.style.setProperty("--mouse-x", pointerX + "px");
+    body.style.setProperty("--mouse-y", pointerY + "px");
+  });
+}, { passive: true });

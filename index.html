@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="script.js"></script>
 <script
   src="https://challenges.cloudflare.com/turnstile/v0/api.js"
   async
@@ -354,7 +355,7 @@
               <div class="account-avatar-wrap">
                 <img id="accountAvatar" class="account-avatar" src="assets/profile.jpg"
                      alt="Account avatar"
-                     onerror="this.src='https://placehold.co/260x260/f0f0ec/777?text=BAO'">
+                     onerror="if (!this.src.startsWith('https://placehold.co/')) this.src='https://placehold.co/260x260/f0f0ec/777?text=BAO'">
                 <span class="online-dot"></span>
               </div>
               <div>
@@ -810,7 +811,5 @@
   </footer>
 
   <div class="toast" id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
 </body>
 </html>

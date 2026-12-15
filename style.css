@@ -200,7 +200,9 @@ button { cursor: pointer; }
   top: 0;
   left: 0;
   height: 2px;
-  width: 0;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
   background: var(--text);
 }
 
@@ -2425,13 +2427,17 @@ body[data-role="owner"] .owner-only{
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  left: -300px;
+  top: -300px;
+  width: 600px;
+  height: 600px;
+  transform: translate3d(var(--mouse-x, 50vw), var(--mouse-y, 50vh), 0);
   z-index: -1;
   pointer-events: none;
 
   background:
     radial-gradient(
-      circle 260px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      circle 260px at center,
       rgba(255, 255, 255, .22),
       transparent 70%
     );
@@ -2443,7 +2449,7 @@ body::before {
 body.dark::before {
   background:
     radial-gradient(
-      circle 300px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      circle 300px at center,
       rgba(210, 90, 25, .20),
       transparent 72%
     );
