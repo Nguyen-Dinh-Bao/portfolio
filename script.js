@@ -458,7 +458,6 @@ const feedbackSend = document.getElementById("feedbackSend");
 const feedbackCounter = document.getElementById("feedbackCounter");
 const dashboardTab = document.getElementById("dashboardTab");
 const ownerFeedbackList = document.getElementById("ownerFeedbackList");
-const ownerRecommendList = document.getElementById("ownerRecommendList");
 const dashboardJourneyCount =
   document.getElementById(
     "dashboardJourneyCount"
@@ -477,10 +476,6 @@ const dashboardFeedbackCount =
     "dashboardFeedbackCount"
   );
 
-const dashboardRecommendCount =
-  document.getElementById(
-    "dashboardRecommendCount"
-  );
 async function loadDashboardStats() {
 
   if (
@@ -503,8 +498,7 @@ async function loadDashboardStats() {
     journeyResult,
     likeResult,
     commentResult,
-    feedbackResult,
-    recommendResult
+    feedbackResult
   ] = await Promise.all([
 
     // Journey
@@ -537,14 +531,6 @@ async function loadDashboardStats() {
       .select("id", {
         count: "exact",
         head: true
-      }),
-
-    // Recommendations
-    supabaseClient
-      .from("recommendations")
-      .select("id", {
-        count: "exact",
-        head: true
       })
 
   ]);
@@ -553,8 +539,7 @@ async function loadDashboardStats() {
     journeyResult.error ||
     likeResult.error ||
     commentResult.error ||
-    feedbackResult.error ||
-    recommendResult.error
+    feedbackResult.error
   ) {
 
     console.error(
@@ -563,8 +548,7 @@ async function loadDashboardStats() {
         journey: journeyResult.error,
         likes: likeResult.error,
         comments: commentResult.error,
-        feedback: feedbackResult.error,
-        recommendations: recommendResult.error
+        feedback: feedbackResult.error
       }
     );
 
@@ -602,11 +586,6 @@ async function loadDashboardStats() {
         feedbackResult.count ?? 0;
     }
 
-    if (dashboardRecommendCount) {
-      dashboardRecommendCount.textContent =
-        recommendResult.count ?? 0;
-    }
-
     return;
   }
 
@@ -619,8 +598,7 @@ async function loadDashboardStats() {
   const [
     personalLikeResult,
     personalCommentResult,
-    personalFeedbackResult,
-    personalRecommendResult
+    personalFeedbackResult
   ] = await Promise.all([
 
     supabaseClient
@@ -645,14 +623,6 @@ async function loadDashboardStats() {
         count: "exact",
         head: true
       })
-      .eq("user_id", userId),
-
-    supabaseClient
-      .from("recommendations")
-      .select("id", {
-        count: "exact",
-        head: true
-      })
       .eq("user_id", userId)
 
   ]);
@@ -660,8 +630,7 @@ async function loadDashboardStats() {
   if (
     personalLikeResult.error ||
     personalCommentResult.error ||
-    personalFeedbackResult.error ||
-    personalRecommendResult.error
+    personalFeedbackResult.error
   ) {
 
     console.error(
@@ -669,9 +638,7 @@ async function loadDashboardStats() {
       {
         likes: personalLikeResult.error,
         comments: personalCommentResult.error,
-        feedback: personalFeedbackResult.error,
-        recommendations:
-          personalRecommendResult.error
+        feedback: personalFeedbackResult.error
       }
     );
 
@@ -700,11 +667,6 @@ async function loadDashboardStats() {
   if (dashboardFeedbackCount) {
     dashboardFeedbackCount.textContent =
       personalFeedbackResult.count ?? 0;
-  }
-
-  if (dashboardRecommendCount) {
-    dashboardRecommendCount.textContent =
-      personalRecommendResult.count ?? 0;
   }
 }
 function updateFeedback() {
@@ -751,77 +713,6 @@ feedbackSend.addEventListener("click", async () => {
   feedbackInput.value = "";
 
   showToast("Cảm ơn bạn đã gửi Feedback!");
-});
-
-const recommendFields = [
-  document.getElementById("book"),
-  document.getElementById("media"),
-  document.getElementById("story"),
-  document.getElementById("explanation")
-];
-
-const recommendSend = document.getElementById("recommendSend");
-const recommendCounter = document.getElementById("recommendCounter");
-
-function updateRecommend() {
-  const total = recommendFields.reduce((sum, field) => sum + field.value.trim().length, 0);
-  recommendCounter.textContent = `${total} / 5 ký tự tối thiểu`;
-  recommendSend.disabled = total < 5;
-}
-
-recommendFields.forEach(field => field.addEventListener("input", updateRecommend));
-
-recommendSend.addEventListener("click", async () => {
-  if (currentUserRole !== "user" && currentUserRole !== "owner") {
-    showToast("Bạn cần đăng nhập để gửi Recommend.");
-    return;
-  }
-
-  const session = await getSession();
-
-  if (!session) {
-    showAuthToast("Hãy đăng nhập trước khi gửi Recommend.", "error");
-    return;
-  }
-
-  const book = document.getElementById("book").value.trim();
-  const media = document.getElementById("media").value.trim();
-  const story = document.getElementById("story").value.trim();
-  const explanation = document.getElementById("explanation").value.trim();
-
-  const total =
-    book.length +
-    media.length +
-    story.length +
-    explanation.length;
-
-  if (total < 5) {
-    showToast("Vui lòng nhập thêm nội dung.");
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("recommendations")
-    .insert({
-      user_id: session.user.id,
-      book: book,
-      media: media,
-      story: story,
-      explanation: explanation
-    });
-
-  if (error) {
-    console.error(error);
-    showAuthToast("Không thể gửi Recommend.", "error");
-    return;
-  }
-
-  document.getElementById("book").value = "";
-  document.getElementById("media").value = "";
-  document.getElementById("story").value = "";
-  document.getElementById("explanation").value = "";
-
-  showToast("Cảm ơn bạn đã gửi lời giới thiệu!");
 });
 
 const changeAvatar = document.getElementById("changeAvatar");
@@ -1025,15 +916,10 @@ if (dashboardTab) {
 }
 if (isUser || isOwner) {
   renderOwnerFeedback();
-  renderOwnerRecommendations();
   loadDashboardStats();
 }
   if (feedbackSend) {
     feedbackSend.disabled = !isUser && !isOwner;
-  }
-
-  if (recommendSend) {
-    recommendSend.disabled = !isUser && !isOwner;
   }
 
   document.querySelectorAll(".edit-info").forEach(button => {
@@ -1216,203 +1102,6 @@ async function loadOwnerFeedback() {
     profile:
       profileMap.get(item.user_id) || null
   }));
-}
-async function loadOwnerRecommendations() {
-
-  if (
-    currentUserRole !== "user" &&
-    currentUserRole !== "owner"
-  ) {
-    return [];
-  }
-
-  const session = await getSession();
-
-  if (!session) {
-    return [];
-  }
-
-  const isOwner =
-    currentUserRole === "owner";
-
-  let query = supabaseClient
-    .from("recommendations")
-    .select(
-      "id, user_id, book, media, story, explanation, created_at"
-    )
-    .order(
-      "created_at",
-      { ascending: false }
-    );
-
-  if (!isOwner) {
-    query = query
-      .eq("user_id", session.user.id)
-      .limit(5);
-  }
-
-  const {
-    data,
-    error
-  } = await query;
-
-  if (error) {
-    console.error(
-      "Recommend load error:",
-      error
-    );
-
-    return null;
-  }
-
-  const recommendations =
-    data || [];
-
-  if (!recommendations.length) {
-    return [];
-  }
-
-  const userIds = [
-    ...new Set(
-      recommendations
-        .map(item => item.user_id)
-        .filter(Boolean)
-    )
-  ];
-
-  if (!userIds.length) {
-    return recommendations;
-  }
-
-  const {
-    data: profiles,
-    error: profileError
-  } = await supabaseClient
-    .from("profiles")
-    .select(
-      "id, username, email, avatar_url"
-    )
-    .in("id", userIds);
-
-  if (profileError) {
-    console.error(
-      "Recommend profile error:",
-      profileError
-    );
-
-    return recommendations;
-  }
-
-  const profileMap =
-    new Map(
-      (profiles || []).map(profile => [
-        profile.id,
-        profile
-      ])
-    );
-
-  return recommendations.map(item => ({
-    ...item,
-    profile:
-      profileMap.get(item.user_id) || null
-  }));
-}
-async function renderOwnerRecommendations() {
-  if (!ownerRecommendList) return;
-
-const recommendations = await loadOwnerRecommendations();
-
-if (recommendations === null) {
-  ownerRecommendList.innerHTML = `
-    <div class="dashboard-empty-state dashboard-error-state">
-      <strong>Không thể tải Recommend.</strong>
-      <span>Vui lòng thử lại sau.</span>
-    </div>
-  `;
-  return;
-}
-
-if (recommendations.length === 0) {
-  ownerRecommendList.innerHTML = `
-    <div class="dashboard-empty-state">
-      <strong>Chưa có Recommend nào.</strong>
-      <span>Lời giới thiệu từ người dùng sẽ xuất hiện ở đây.</span>
-    </div>
-  `;
-  return;
-}
-  ownerRecommendList.innerHTML =
-  recommendations.map(item => {
-
-    const profile =
-      item.profile || {};
-
-    const username =
-      profile.username || "Unknown user";
-
-    const email =
-      profile.email || "No email";
-
-    return `
-      <article class="feedback-box">
-
-<div class="feedback-user">
-
-  <img
-    class="dashboard-recommend-avatar"
-    src="${escapeHTML(
-      profile.avatar_url ||
-      "assets/profile.jpg"
-    )}"
-    alt="${escapeHTML(username)} avatar"
-    loading="lazy"
-    onerror="this.onerror=null;this.src='assets/profile.jpg';"
-  >
-
-  <div class="recommend-user-info">
-
-    <strong>
-      ${escapeHTML(username)}
-    </strong>
-
-    <small>
-      ${escapeHTML(email)}
-    </small>
-
-  </div>
-
-</div>
-
-        <p>
-          <strong>Book:</strong>
-          ${escapeHTML(item.book || "—")}
-        </p>
-
-        <p>
-          <strong>Media:</strong>
-          ${escapeHTML(item.media || "—")}
-        </p>
-
-        <p>
-          <strong>Story:</strong>
-          ${escapeHTML(item.story || "—")}
-        </p>
-
-        <p>
-          <strong>Explanation:</strong>
-          ${escapeHTML(item.explanation || "—")}
-        </p>
-
-        <small>
-          ${new Date(
-            item.created_at
-          ).toLocaleString("vi-VN")}
-        </small>
-
-      </article>
-    `;
-
-  }).join("");
 }
 async function renderOwnerFeedback() {
   if (!ownerFeedbackList) return;
