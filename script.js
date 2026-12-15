@@ -1,344 +1,6 @@
 const body = document.body;
 const progress = document.getElementById("pageProgress");
 const navbar = document.getElementById("navbar");
-function updatePageUI() {
-
-  const scrollTop = window.scrollY;
-
-  const height =
-    document.documentElement.scrollHeight -
-    window.innerHeight;
-
-  const progressValue =
-    height > 0
-      ? Math.min(scrollTop / height, 1)
-      : 0;
-
-  progress.style.transform = `scaleX(${progressValue})`;
-
-  navbar.classList.toggle(
-    "scrolled",
-    scrollTop > 10
-  );
-
-  if (body.classList.contains("dark")) {
-    updateDarkBackground(progressValue);
-  } else {
-    updateLightBackground(progressValue);
-  }
-}
-
-const root = document.documentElement;
-
-function updateLightBackground(progressValue) {
-
-  const l1x =
-    50 +
-    Math.sin(progressValue * Math.PI * 1.4) * 22;
-
-  const l1y =
-    34 +
-    progressValue * 42;
-
-  const l2x =
-    -10 +
-    progressValue * 52;
-
-  const l2y =
-    110 -
-    progressValue * 68;
-
-  const l3x =
-    110 -
-    progressValue * 58;
-
-  const l3y =
-    -10 +
-    progressValue * 62;
-
-  const l4x =
-    48 +
-    Math.sin(progressValue * Math.PI * 2) * 28;
-
-  const l4y =
-    112 -
-    progressValue * 58;
-
-
-  /* ==================================
-     LIGHT — SHAPE
-  ================================== */
-
-  const l1w =
-    82 +
-    Math.sin(progressValue * Math.PI) * 18;
-
-  const l1h =
-    68 -
-    progressValue * 18;
-
-  const l2w =
-    65 +
-    progressValue * 18;
-
-  const l2h =
-    82 -
-    progressValue * 20;
-
-  const l3w =
-    58 +
-    progressValue * 20;
-
-  const l3h =
-    70 +
-    Math.sin(progressValue * Math.PI) * 15;
-
-  const l4w =
-    85 -
-    progressValue * 20;
-
-  const l4h =
-    48 +
-    progressValue * 18;
-
-  root.style.setProperty(
-    "--l1-x",
-    `${l1x}%`
-  );
-
-  root.style.setProperty(
-    "--l1-y",
-    `${l1y}%`
-  );
-
-  root.style.setProperty(
-    "--l1-w",
-    `${l1w}%`
-  );
-
-  root.style.setProperty(
-    "--l1-h",
-    `${l1h}%`
-  );
-
-
-  root.style.setProperty(
-    "--l2-x",
-    `${l2x}%`
-  );
-
-  root.style.setProperty(
-    "--l2-y",
-    `${l2y}%`
-  );
-
-  root.style.setProperty(
-    "--l2-w",
-    `${l2w}%`
-  );
-
-  root.style.setProperty(
-    "--l2-h",
-    `${l2h}%`
-  );
-
-
-  root.style.setProperty(
-    "--l3-x",
-    `${l3x}%`
-  );
-
-  root.style.setProperty(
-    "--l3-y",
-    `${l3y}%`
-  );
-
-  root.style.setProperty(
-    "--l3-w",
-    `${l3w}%`
-  );
-
-  root.style.setProperty(
-    "--l3-h",
-    `${l3h}%`
-  );
-
-
-  root.style.setProperty(
-    "--l4-x",
-    `${l4x}%`
-  );
-
-  root.style.setProperty(
-    "--l4-y",
-    `${l4y}%`
-  );
-
-  root.style.setProperty(
-    "--l4-w",
-    `${l4w}%`
-  );
-
-  root.style.setProperty(
-    "--l4-h",
-    `${l4h}%`
-  );
-}
-
-function updateDarkBackground(progressValue) {
-
-  const d1x =
-    6 +
-    Math.sin(progressValue * Math.PI * 1.5) * 30;
-
-  const d1y =
-    38 +
-    progressValue * 42;
-
-  const d2x =
-    65 -
-    progressValue * 58;
-
-  const d2y =
-    76 -
-    progressValue * 38;
-
-  const d3x =
-    20 +
-    progressValue * 58;
-
-  const d3y =
-    108 -
-    progressValue * 70;
-
-  const d4x =
-    84 -
-    progressValue * 62;
-
-  const d4y =
-    -5 +
-    progressValue * 50;
-
-
-  /* ==================================
-     DARK — SHAPE
-  ================================== */
-
-  const d1w =
-    65 +
-    Math.sin(progressValue * Math.PI) * 18;
-
-  const d1h =
-    58 -
-    progressValue * 12;
-
-  const d2w =
-    58 +
-    progressValue * 20;
-
-  const d2h =
-    50 +
-    Math.sin(progressValue * Math.PI) * 15;
-
-  const d3w =
-    70 -
-    progressValue * 18;
-
-  const d3h =
-    42 +
-    progressValue * 20;
-
-  const d4w =
-    78 +
-    Math.sin(progressValue * Math.PI) * 16;
-
-  const d4h =
-    48 -
-    progressValue * 12;
-  root.style.setProperty(
-    "--d1-x",
-    `${d1x}%`
-  );
-
-  root.style.setProperty(
-    "--d1-y",
-    `${d1y}%`
-  );
-
-  root.style.setProperty(
-    "--d1-w",
-    `${d1w}%`
-  );
-
-  root.style.setProperty(
-    "--d1-h",
-    `${d1h}%`
-  );
-
-
-  root.style.setProperty(
-    "--d2-x",
-    `${d2x}%`
-  );
-
-  root.style.setProperty(
-    "--d2-y",
-    `${d2y}%`
-  );
-
-  root.style.setProperty(
-    "--d2-w",
-    `${d2w}%`
-  );
-
-  root.style.setProperty(
-    "--d2-h",
-    `${d2h}%`
-  );
-
-
-  root.style.setProperty(
-    "--d3-x",
-    `${d3x}%`
-  );
-
-  root.style.setProperty(
-    "--d3-y",
-    `${d3y}%`
-  );
-
-  root.style.setProperty(
-    "--d3-w",
-    `${d3w}%`
-  );
-
-  root.style.setProperty(
-    "--d3-h",
-    `${d3h}%`
-  );
-
-
-  root.style.setProperty(
-    "--d4-x",
-    `${d4x}%`
-  );
-
-  root.style.setProperty(
-    "--d4-y",
-    `${d4y}%`
-  );
-
-  root.style.setProperty(
-    "--d4-w",
-    `${d4w}%`
-  );
-
-  root.style.setProperty(
-    "--d4-h",
-    `${d4h}%`
-  );
-}
-
 const themeToggle = document.getElementById("themeToggle");
 const savedTheme = localStorage.getItem("bao-theme");
 
@@ -354,50 +16,107 @@ themeToggle.addEventListener("change", () => {
 
 const menuButton = document.getElementById("menuButton");
 const navLinks = document.getElementById("navLinks");
+const journeyMenu = document.getElementById("journeyMenu");
+const dropdown = document.getElementById("journeyLinks");
+const chevron = document.getElementById("journeyChevron");
+const underline = document.getElementById("navUnderline");
+const sections = [...document.querySelectorAll("main > section[id]")];
+const navItems = [...navLinks.querySelectorAll(".nav-link")];
+let activeLink = navItems[0];
+let hoveredLink;
+let framePending = false;
+
+function showDropdown(open) {
+  dropdown.hidden = !open;
+  chevron.setAttribute("aria-expanded", String(open));
+}
+
+function closeMenu() {
+  showDropdown(false);
+  navLinks.classList.remove("open");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
+function moveUnderline(link = hoveredLink || activeLink) {
+  const box = link.getBoundingClientRect();
+  const left = box.left - navLinks.getBoundingClientRect().left;
+  underline.style.transform = "translateX(" + left + "px) scaleX(" + box.width + ")";
+}
 
 menuButton.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  menuButton.setAttribute("aria-expanded", String(open));
+  if (navLinks.classList.contains("open")) return closeMenu();
+  navLinks.classList.add("open");
+  menuButton.setAttribute("aria-expanded", "true");
 });
-
-navLinks.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
-  });
+chevron.addEventListener("click", () => showDropdown(dropdown.hidden));
+journeyMenu.addEventListener("pointerenter", event => {
+  if (event.pointerType === "mouse" && matchMedia("(min-width: 1041px)").matches) showDropdown(true);
 });
-
-const sections = [...document.querySelectorAll("main section[id]")];
-const navItems = [...document.querySelectorAll(".nav-link")];
-
-let activeSection;
-let pageFramePending = false;
+journeyMenu.addEventListener("pointerleave", event => {
+  if (event.pointerType === "mouse" && matchMedia("(min-width: 1041px)").matches && !dropdown.contains(document.activeElement)) showDropdown(false);
+});
+navbar.addEventListener("focusout", event => {
+  if (!journeyMenu.contains(event.relatedTarget)) showDropdown(false);
+});
+document.addEventListener("pointerdown", event => {
+  if (!navbar.contains(event.target)) closeMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (!dropdown.hidden) {
+    showDropdown(false);
+    chevron.focus();
+  } else if (navLinks.classList.contains("open")) {
+    closeMenu();
+    menuButton.focus();
+  }
+});
+navLinks.addEventListener("click", event => {
+  if (event.target.closest("a")) closeMenu();
+});
+navLinks.addEventListener("pointerover", event => {
+  hoveredLink = event.target.closest(".nav-link") ||
+    (journeyMenu.contains(event.target) ? journeyMenu.querySelector("a") : null);
+  moveUnderline();
+});
+navLinks.addEventListener("pointerleave", () => {
+  hoveredLink = null;
+  moveUnderline();
+});
+navLinks.addEventListener("focusin", event => {
+  if (event.target.matches(".nav-link")) moveUnderline(event.target);
+});
+navLinks.addEventListener("focusout", () => moveUnderline());
 
 function updateViewport() {
-  pageFramePending = false;
+  framePending = false;
   const position = window.scrollY + window.innerHeight * 0.25;
+  const height = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = height > 0 ? Math.max(0, Math.min(1, window.scrollY / height)) : 0;
   let current = sections[0];
   for (const section of sections) {
     if (section.offsetTop <= position) current = section;
   }
-
-  updatePageUI();
-  if (!current || current === activeSection) return;
-  activeSection = current;
-  for (const item of navItems) {
-    item.classList.toggle("active", item.hash === "#" + current.id);
-  }
+  progress.style.transform = "scaleX(" + ratio + ")";
+  const next = navItems.find(link => link.hash === "#" + current.id);
+  if (!next || next === activeLink) return;
+  activeLink.classList.remove("active");
+  activeLink = next;
+  activeLink.classList.add("active");
+  moveUnderline();
 }
 
 function scheduleViewportUpdate() {
-  if (pageFramePending) return;
-  pageFramePending = true;
+  if (framePending) return;
+  framePending = true;
   requestAnimationFrame(updateViewport);
 }
-
 window.addEventListener("scroll", scheduleViewportUpdate, { passive: true });
-window.addEventListener("resize", scheduleViewportUpdate);
-themeToggle.addEventListener("change", scheduleViewportUpdate);
+new ResizeObserver(() => {
+  scheduleViewportUpdate();
+  moveUnderline();
+}).observe(body);
+document.fonts.ready.then(() => moveUnderline());
 updateViewport();
 
 const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -712,6 +431,7 @@ portfolioAvatarInput?.addEventListener("change", async () => {
     profileAvatar.src =
     portfolio.profile_image || "assets/profile.jpg";
 
+    profileAvatar.hidden = false;
     portfolioAvatarInput.value = "";
 
     showAuthToast("Đã cập nhật Portfolio Avatar.", "success");
@@ -876,6 +596,14 @@ function renderAccount(profile, session) {
   authButton.hidden = !!session;
   userAvatarButton.hidden = !session;
   changePortfolioAvatar.hidden = role !== "owner";
+  document.getElementById("portfolioTools").hidden = role !== "owner";
+  addJourneyImage.hidden = role !== "owner";
+  if (changedUser || journeyRole !== role) {
+    journeyRole = role;
+    editor.close();
+    refreshJourney();
+  }
+  if (role === "owner") cleanJourneyFiles();
   accountGuest.hidden = !!profile;
   accountEditor.hidden = !profile;
   accountSession.hidden = !session;
@@ -1596,6 +1324,7 @@ if (!portfolio) {
 
 if (portfolio.profile_image) {
     profileAvatar.src = portfolio.profile_image;
+    profileAvatar.hidden = false;
 }
 heroName.textContent =
     portfolio.hero_name || "Nguyen Dinh Bao";
@@ -1616,47 +1345,34 @@ snapchatLink.href =
 
 tiktokLink.href =
     portfolio.tiktok || "#";
-  const infoCards = [
-    {
-        id: "education",
-        label: "EDUCATION",
-        title: portfolio.education_title,
-        text: portfolio.education_text
-    },
-    {
-        id: "profile",
-        label: "PROFILE",
-        title: portfolio.profile_title,
-        text: portfolio.profile_text
-    },
-    {
-        id: "more",
-        label: "MORE",
-        title: portfolio.more_title,
-        text: portfolio.more_text
-    }
-];
-
-const cards = document.createDocumentFragment();
-infoCards.forEach((card, index) => {
+  const cards = document.createDocumentFragment();
+  const groups = [
+    { heading: "Thông tin cá nhân", fields: ["profile", "more"] },
+    { heading: "Kinh nghiệm & Thành tích", fields: ["education"] }
+  ];
+  for (const group of groups) {
     const article = document.createElement("article");
-    article.className = "info-card editable-info-card";
-    article.dataset.cardId = card.id;
-
-    article.innerHTML = `
-  <div class="card-top">
-    <span>${String(index + 1).padStart(2, "0")}</span>
-    <span>${escapeHTML(card.label)}</span>
-  </div>
-
-  <h2 class="info-title">${escapeHTML(card.title)}</h2>
-
-  <p class="info-text">${escapeHTML(card.text)}</p>
-`;
-
-    cards.appendChild(article);
-});
-grid.replaceChildren(cards);
+    article.className = "info-card";
+    const heading = document.createElement("h2");
+    heading.textContent = group.heading;
+    article.append(heading);
+    for (const key of group.fields) {
+      const title = portfolio[key + "_title"]?.trim();
+      const content = portfolio[key + "_text"]?.trim();
+      if (title && title.toLowerCase() !== group.heading.toLowerCase()) {
+        const subtitle = document.createElement("h3");
+        subtitle.textContent = title;
+        article.append(subtitle);
+      }
+      if (content) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = content;
+        article.append(paragraph);
+      }
+    }
+    cards.append(article);
+  }
+  grid.replaceChildren(cards);
 }
 
 function escapeHTML(value) {
@@ -1931,6 +1647,7 @@ authButton.addEventListener("click", () => {
   beginChallenge();
 });
 userAvatarButton.addEventListener("click", () => {
+  closeMenu();
   document.querySelector('.nav-link[href="#settings"]').click();
   document.querySelector('.settings-tab[data-panel="account"]').click();
 });
@@ -2082,84 +1799,79 @@ function activatePortfolioTab(tab) {
    2.5.6.3 — MY JOURNEY GALLERY
 ========================================== */
 
-const journeyModal =
-  document.getElementById("journeyModal");
+const journeyGallery = document.getElementById("journeyGallery");
+const addJourneyImage = document.getElementById("addJourneyImage");
+const journeyTabs = [...document.querySelectorAll(".journey-tabs a")];
+const editor = document.getElementById("journeyEditor");
+const journeyForm = document.getElementById("journeyForm");
+const fileInput = document.getElementById("journeyFile");
+const captionInput = document.getElementById("journeyCaption");
+const preview = document.getElementById("journeyPreview");
+const journeyError = document.getElementById("journeyError");
+const deletePost = document.getElementById("deletePost");
+const moveEarlier = document.getElementById("moveEarlier");
+const moveLater = document.getElementById("moveLater");
+let category = "high-school";
+let journeyRole = null;
+let journeyRequest = 0;
+let posts = [];
+let selectedPost;
+let editorCategory;
+let previewUrl;
+let posting = false;
 
-const closeJourneyModal =
-  document.getElementById("closeJourneyModal");
-
-const journeyGallery =
-  document.getElementById("journeyGallery");
-
-const openJourney =
-  document.getElementById("openJourney");
-const journeyOwnerControls =
-  document.getElementById("journeyOwnerControls");
-
-const addJourneyImage =
-  document.getElementById("addJourneyImage");
-
-const journeyImageInput =
-  document.getElementById("journeyImageInput");
-
-const journeyOwnerList =
-  document.getElementById("journeyOwnerList");
-  const journeyUploadForm =
-  document.getElementById("journeyUploadForm");
-
-const journeyCaptionInput =
-  document.getElementById("journeyCaptionInput");
-
-const cancelJourneyUpload =
-  document.getElementById("cancelJourneyUpload");
-
-const confirmJourneyUpload =
-  document.getElementById("confirmJourneyUpload");
-
-async function loadJourneyImages() {
-  if (!journeyGallery) return;
-
-  const images = await supabaseClient
-    .from("journey_images")
-    .select("id,image_url,caption")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  renderJourneyImages(images);
-  return images;
+function selectJourney(hash, scroll) {
+  const tab = journeyTabs.find(link => link.hash === hash);
+  if (!tab) return;
+  const next = hash.slice("#journey-".length);
+  for (const link of journeyTabs) {
+    if (link === tab) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  addJourneyImage.setAttribute("aria-label", "Đăng ảnh vào " + tab.textContent);
+  if (category !== next) {
+    category = next;
+    refreshJourney();
+  }
+  if (scroll) document.getElementById("journey").scrollIntoView();
 }
 
-function renderJourneyImages({ data, error }) {
+for (const link of [...journeyTabs, ...dropdown.querySelectorAll("a")]) {
+  link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    selectJourney(link.hash, true);
+  });
+}
+window.addEventListener("hashchange", () => selectJourney(location.hash, true));
+selectJourney(journeyTabs[0].hash, false);
+selectJourney(location.hash, true);
 
+async function refreshJourney() {
+  const request = ++journeyRequest;
+  posts = [];
+  journeyGallery.textContent = "Đang tải ảnh…";
+  const { data, error } = await supabaseClient.from("journey_images")
+    .select("id,image_url,caption,sort_order,storage_path,category")
+    .eq("category", category)
+    .order("sort_order").order("created_at").order("id");
+  if (request !== journeyRequest) return;
   if (error) {
-
-    console.error(
-      "Journey images load error:",
-      error
-    );
-
-    journeyGallery.innerHTML = `
-      <div class="journey-empty">
-        <span>Unable to load My Journey.</span>
-        <p>Please try again later.</p>
-      </div>
-    `;
-
+    journeyGallery.innerHTML = '<button class="light-button" type="button">Tải lại My Journey</button>';
+    journeyGallery.firstElementChild.onclick = refreshJourney;
     return;
   }
-
-  if (!data || data.length === 0) {
-
-    journeyGallery.innerHTML = `
-      <div class="journey-empty">
-        <span>No journey yet.</span>
-        <p>My journey will appear here.</p>
-      </div>
-    `;
-
+  posts = data || [];
+  if (!posts.length) {
+    journeyGallery.innerHTML = '<p class="journey-empty">Hiện phần này chưa có gì - Hãy đi khám phá phần khác nhé!</p>';
     return;
   }
+  renderJourneyImages(posts);
+  await Promise.all([loadJourneyLikeCounts(), loadJourneyCommentCounts(), updateJourneyLikeStates()]);
+}
 
+function renderJourneyImages(data) {
   const fragment = document.createDocumentFragment();
   data.forEach((item) => {
 
@@ -2169,6 +1881,7 @@ function renderJourneyImages({ data, error }) {
     article.className = "journey-item";
 
     article.innerHTML = `
+      <div class="journey-media">
       <div class="journey-image-wrap">
 
         <img
@@ -2178,12 +1891,6 @@ function renderJourneyImages({ data, error }) {
           loading="lazy">
 
       </div>
-
-<div class="journey-caption">
-
-  <p>
-    ${escapeHTML(item.caption || "")}
-  </p>
 
   <div class="journey-actions">
 
@@ -2207,7 +1914,7 @@ function renderJourneyImages({ data, error }) {
   class="journey-comment-toggle"
   type="button"
   data-id="${item.id}"
-  aria-label="View comments">
+  aria-expanded="false" aria-label="Bình luận">
 
   <span
     class="journey-comment-icon"
@@ -2238,6 +1945,13 @@ function renderJourneyImages({ data, error }) {
 
 </button>
   </div>
+
+      </div>
+<div class="journey-caption">
+
+  <p class="post-caption">
+    ${escapeHTML(item.caption || "")}
+  </p>
 
   <div
     class="journey-comments"
@@ -2274,6 +1988,15 @@ function renderJourneyImages({ data, error }) {
 </div>
     `;
 
+    if (currentUserRole === "owner") {
+      const manage = document.createElement("button");
+      manage.type = "button";
+      manage.className = "manage-post round-action";
+      manage.dataset.manage = item.id;
+      manage.setAttribute("aria-label", "Sửa hoặc xóa ảnh");
+      manage.textContent = "−";
+      article.append(manage);
+    }
     fragment.appendChild(article);
   });
   journeyGallery.replaceChildren(fragment);
@@ -2377,6 +2100,7 @@ function getJourneyVisitorId() {
 }
 function setJourneyLiked(button, liked) {
   button.classList.toggle("liked", liked);
+  button.setAttribute("aria-pressed", String(liked));
   const heart = button.querySelector(".journey-heart");
   if (heart) heart.textContent = liked ? "♥" : "♡";
 }
@@ -2673,8 +2397,8 @@ journeyGallery?.addEventListener(
     const shouldOpen =
       comments.hidden;
 
-    comments.hidden =
-      !shouldOpen;
+    comments.hidden = !shouldOpen;
+    toggle.setAttribute("aria-expanded", String(shouldOpen));
 
     if (shouldOpen) {
 
@@ -2764,65 +2488,12 @@ journeyGallery?.addEventListener(
 
     try {
 
-     const { data: insertedComment, error: insertError } =
-  await supabaseClient
-    .from("journey_comments")
-    .insert({
-      journey_id: journeyId,
-      user_id: session.user.id,
-      content: content
-    })
-    .select()
-    .single();
-
-if (insertError) {
-
-  console.error(
-    "Journey comment INSERT error:",
-    insertError
-  );
-
-  showAuthToast(
-    insertError.message ||
-    "Không thể gửi bình luận.",
-    "error"
-  );
-
-  return;
-}
-
-console.log(
-  "Journey comment inserted:",
-  insertedComment
-);
-
-input.value = "";
-
-await loadJourneyComments(journeyId);
-
-await loadJourneyCommentCounts();
-
-      if (error) {
-
-        console.error(
-          "Journey comment insert error:",
-          error
-        );
-
-        showAuthToast(
-          "Không thể gửi bình luận.",
-          "error"
-        );
-
-        return;
-      }
-
+      const { error } = await supabaseClient.from("journey_comments").insert({
+        journey_id: journeyId, user_id: session.user.id, content
+      });
+      if (error) return showToast("Không thể gửi bình luận.");
       input.value = "";
-
-      await loadJourneyComments(
-        journeyId
-      );
-
+      await Promise.all([loadJourneyComments(journeyId), loadJourneyCommentCounts()]);
     } finally {
 
       submit.disabled = false;
@@ -3193,10 +2864,7 @@ if (!commentConfirmed) return;
       return;
     }
 
-    await loadJourneyComments(
-      comment.journey_id
-    );
-
+    await Promise.all([loadJourneyComments(comment.journey_id), loadJourneyCommentCounts()]);
   }
 );
 
@@ -3247,8 +2915,8 @@ journeyGallery?.addEventListener(
 
       }
 
-      const { data: existingLike } =
-        await query.maybeSingle();
+      const { data: existingLike, error: lookupError } = await query.maybeSingle();
+      if (lookupError) return showToast("Không thể kiểm tra lượt thích.");
 
 
       if (existingLike) {
@@ -3340,862 +3008,141 @@ const { error } =
 
   }
 );
-async function refreshJourney() {
-  const [images, owner] = await Promise.all([loadJourneyImages(), isOwner()]);
-  if (journeyOwnerControls) journeyOwnerControls.hidden = !owner;
-  if (owner && images) renderJourneyOwnerList(images);
-  if (!images?.data?.length) return;
-  await Promise.all([
-    loadJourneyLikeCounts(),
-    loadJourneyCommentCounts(),
-    updateJourneyLikeStates()
-  ]);
+// Only the signed-in owner can read the queue and remove objects in Journey.
+let cleaning = false;
+async function cleanJourneyFiles() {
+  if (cleaning || currentUserRole !== "owner") return;
+  cleaning = true;
+  try {
+    const { data, error } = await supabaseClient.from("journey_cleanup").select("storage_path").limit(100);
+    if (error) throw error;
+    if (!data.length) return;
+    const paths = data.map(item => item.storage_path);
+    const refs = await supabaseClient.from("journey_images").select("storage_path").in("storage_path", paths);
+    if (refs.error) throw refs.error;
+    const used = new Set(refs.data.map(row => row.storage_path));
+    const obsolete = paths.filter(path => !used.has(path));
+    if (!obsolete.length) return;
+    const removed = await supabaseClient.storage.from("Journey").remove(obsolete);
+    if (removed.error) throw removed.error;
+    const deleted = new Set((removed.data || []).map(object => object.name));
+    const confirmed = obsolete.filter(path => deleted.has(path));
+    if (confirmed.length) {
+      const cleared = await supabaseClient.from("journey_cleanup").delete().in("storage_path", confirmed);
+      if (cleared.error) throw cleared.error;
+    }
+    if (confirmed.length < obsolete.length) throw Error("Storage cleanup incomplete");
+  } catch {
+    showToast("Chưa dọn xong tệp ảnh cũ. Hệ thống sẽ thử lại khi bạn đăng nhập.");
+  } finally {
+    cleaning = false;
+  }
 }
 
-function renderJourneyOwnerList({ data, error }) {
-  if (!journeyOwnerList) return;
-
-  if (error) {
-
-    console.error(
-      "Journey owner list error:",
-      error
-    );
-
-    journeyOwnerList.innerHTML = `
-      <p class="journey-empty">
-        Không thể tải danh sách Journey.
-      </p>
-    `;
-
-    return;
-  }
-
-  if (!data || data.length === 0) {
-
-    journeyOwnerList.innerHTML = `
-      <p class="journey-empty">
-        Chưa có ảnh nào.
-      </p>
-    `;
-
-    return;
-  }
-
-  journeyOwnerList.innerHTML = "";
-
-  data.forEach((item, index) => {
-
-    const row =
-      document.createElement("div");
-
-    row.className = "journey-owner-item";
-
-    row.innerHTML = `
-      <img
-        class="journey-owner-thumb" loading="lazy" decoding="async"
-        src="${escapeHTML(item.image_url)}"
-        alt="Journey ${index + 1}">
-
-      <div class="journey-owner-caption">
-
-        <strong>
-          Journey ${String(index + 1).padStart(2, "0")}
-        </strong>
-
-        <span>
-          ${escapeHTML(item.caption || "No caption")}
-        </span>
-
-      </div>
-
-<div class="journey-owner-actions">
-
-  <button
-    class="move-journey-up"
-    type="button"
-    data-id="${item.id}"
-    ${index === 0 ? "disabled" : ""}
-    aria-label="Move Journey up">
-    ↑
-  </button>
-
-  <button
-    class="move-journey-down"
-    type="button"
-    data-id="${item.id}"
-    ${index === data.length - 1 ? "disabled" : ""}
-    aria-label="Move Journey down">
-    ↓
-  </button>
-
-  <button
-    class="edit-journey"
-    type="button"
-    data-id="${item.id}">
-    Edit
-  </button>
-
-  <button
-    class="delete-journey"
-    type="button"
-    data-id="${item.id}">
-    Delete
-  </button>
-
-</div>
-    `;
-
-    journeyOwnerList.appendChild(row);
-
-  });
-
-}
-journeyOwnerList?.addEventListener(
-  "click",
-  async (event) => {
-
-    const editButton =
-      event.target.closest(".edit-journey");
-
-    const deleteButton =
-      event.target.closest(".delete-journey");
-
-    const moveUpButton =
-      event.target.closest(".move-journey-up");
-
-    const moveDownButton =
-      event.target.closest(".move-journey-down");
-
-    if (
-      !editButton &&
-      !deleteButton &&
-      !moveUpButton &&
-      !moveDownButton
-    ) {
-      return;
-    }
-
-    if (!(await isOwner())) {
-      showAuthToast(
-        "Chỉ Owner mới được quản lý My Journey.",
-        "error"
-      );
-      return;
-    }
-
-const journeyId =
-  (
-    editButton ||
-    deleteButton ||
-    moveUpButton ||
-    moveDownButton
-  )?.dataset.id;
-
-    if (!journeyId) return;
-
-    /* ==========================================
-   MOVE JOURNEY IMAGE
-========================================== */
-
-if (moveUpButton || moveDownButton) {
-
-  const { data: images, error: imagesError } =
-    await supabaseClient
-      .from("journey_images")
-      .select("id, sort_order")
-      .order("sort_order", {
-        ascending: true
-      })
-      .order("created_at", {
-        ascending: true
-      });
-
-  if (imagesError || !images) {
-
-    console.error(
-      "Journey reorder load error:",
-      imagesError
-    );
-
-    showAuthToast(
-      "Không thể sắp xếp Journey.",
-      "error"
-    );
-
-    return;
-  }
-
-  const currentIndex =
-    images.findIndex(
-      (image) =>
-        String(image.id) ===
-        String(journeyId)
-    );
-
-  if (currentIndex === -1) {
-    return;
-  }
-
-  const targetIndex =
-    moveUpButton
-      ? currentIndex - 1
-      : currentIndex + 1;
-
-  /* Không cho vượt quá đầu/cuối */
-  if (
-    targetIndex < 0 ||
-    targetIndex >= images.length
-  ) {
-    return;
-  }
-
-  const currentImage =
-    images[currentIndex];
-
-  const targetImage =
-    images[targetIndex];
-
-  const currentOrder =
-    currentImage.sort_order;
-
-  const targetOrder =
-    targetImage.sort_order;
-
-  /*
-    Tạo giá trị tạm để tránh
-    hai record cùng sort_order
-  */
-  const temporaryOrder =
-    Math.min(
-      ...images.map(
-        (image) =>
-          Number(image.sort_order) || 0
-      )
-    ) - 1;
-
-  /* ==========================
-     STEP 1
-     Current → temporary
-  ========================== */
-
-  const { error: tempError } =
-    await supabaseClient
-      .from("journey_images")
-      .update({
-        sort_order: temporaryOrder
-      })
-      .eq("id", currentImage.id);
-
-  if (tempError) {
-
-    console.error(
-      "Journey temporary reorder error:",
-      tempError
-    );
-
-    showAuthToast(
-      "Không thể thay đổi vị trí.",
-      "error"
-    );
-
-    return;
-  }
-
-  /* ==========================
-     STEP 2
-     Target → Current order
-  ========================== */
-
-  const { error: targetError } =
-    await supabaseClient
-      .from("journey_images")
-      .update({
-        sort_order: currentOrder
-      })
-      .eq("id", targetImage.id);
-
-  if (targetError) {
-
-    console.error(
-      "Journey target reorder error:",
-      targetError
-    );
-
-    /* Khôi phục current */
-    await supabaseClient
-      .from("journey_images")
-      .update({
-        sort_order: currentOrder
-      })
-      .eq("id", currentImage.id);
-
-    showAuthToast(
-      "Không thể thay đổi vị trí.",
-      "error"
-    );
-
-    return;
-  }
-
-  /* ==========================
-     STEP 3
-     Current → Target order
-  ========================== */
-
-  const { error: currentError } =
-    await supabaseClient
-      .from("journey_images")
-      .update({
-        sort_order: targetOrder
-      })
-      .eq("id", currentImage.id);
-
-  if (currentError) {
-
-    console.error(
-      "Journey current reorder error:",
-      currentError
-    );
-
-    showAuthToast(
-      "Không thể hoàn tất việc sắp xếp.",
-      "error"
-    );
-
-    return;
-  }
-
-  showAuthToast(
-    "Đã thay đổi vị trí Journey.",
-    "success"
-  );
-
-  await refreshJourney();
-
-  return;
+function showPreview(url) {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+  preview.hidden = !url;
+  if (url) preview.src = url;
+  else preview.removeAttribute("src");
 }
 
+function openJourneyEditor(post) {
+  if (currentUserRole !== "owner" || posting) return;
+  selectedPost = post;
+  editorCategory = category;
+  journeyForm.reset();
+  showPreview(post?.image_url);
+  captionInput.value = post?.caption || "";
+  journeyError.textContent = "";
+  document.getElementById("journeyEditorTitle").textContent =
+    journeyTabs.find(link => link.hash === "#journey-" + category).textContent;
+  deletePost.hidden = document.getElementById("journeyOrder").hidden = !post;
+  moveEarlier.disabled = posts.indexOf(post) <= 0;
+  moveLater.disabled = posts.indexOf(post) === posts.length - 1;
+  editor.showModal();
+}
 
-    /* ==========================================
-       EDIT CAPTION
-    ========================================== */
-
-    if (editButton) {
-
-      const { data: item, error } =
-        await supabaseClient
-          .from("journey_images")
-          .select("id, caption")
-          .eq("id", journeyId)
-          .single();
-
-      if (error || !item) {
-
-        console.error(
-          "Journey edit load error:",
-          error
-        );
-
-        showAuthToast(
-          "Không thể tải thông tin ảnh.",
-          "error"
-        );
-
-        return;
-      }
-
-      const newCaption =
-        window.prompt(
-          "Chỉnh sửa caption:",
-          item.caption || ""
-        );
-
-      if (newCaption === null) return;
-
-      const caption =
-        newCaption.trim();
-
-      if (caption.length > 300) {
-
-        showAuthToast(
-          "Caption không được vượt quá 300 ký tự.",
-          "error"
-        );
-
-        return;
-      }
-
-      const { error: updateError } =
-        await supabaseClient
-          .from("journey_images")
-          .update({
-            caption: caption
-          })
-          .eq("id", journeyId);
-
-      if (updateError) {
-
-        console.error(
-          "Journey caption update error:",
-          updateError
-        );
-
-        showAuthToast(
-          "Không thể cập nhật caption.",
-          "error"
-        );
-
-        return;
-      }
-
-      showAuthToast(
-        "Đã cập nhật caption.",
-        "success"
-      );
-
-      await refreshJourney();
-
-      return;
-    }
-
-
-    /* ==========================================
-       DELETE IMAGE
-    ========================================== */
-
-    if (deleteButton) {
-
-      const confirmed =
-        window.confirm(
-          "Bạn có chắc muốn xóa ảnh này khỏi My Journey?"
-        );
-
-      if (!confirmed) return;
-
-
-      const { data: item, error } =
-        await supabaseClient
-          .from("journey_images")
-          .select("id, storage_path")
-          .eq("id", journeyId)
-          .single();
-
-      if (error || !item) {
-
-        console.error(
-          "Journey delete load error:",
-          error
-        );
-
-        showAuthToast(
-          "Không thể tìm thấy ảnh.",
-          "error"
-        );
-
-        return;
-      }
-
-
-      /* Xóa file trong Storage trước */
-
-      if (item.storage_path) {
-
-        const { error: storageError } =
-          await supabaseClient
-            .storage
-            .from("Journey")
-            .remove([
-              item.storage_path
-            ]);
-
-        if (storageError) {
-
-          console.error(
-            "Journey storage delete error:",
-            storageError
-          );
-
-          showAuthToast(
-            "Không thể xóa file ảnh trong Storage.",
-            "error"
-          );
-
-          return;
-        }
-
-      }
-
-
-      /* Sau đó xóa record Database */
-
-      const { error: databaseError } =
-        await supabaseClient
-          .from("journey_images")
-          .delete()
-          .eq("id", journeyId);
-
-      if (databaseError) {
-
-        console.error(
-          "Journey database delete error:",
-          databaseError
-        );
-
-        showAuthToast(
-          "File đã được xử lý nhưng không thể xóa dữ liệu ảnh.",
-          "error"
-        );
-
-        return;
-      }
-
-
-      showAuthToast(
-        "Đã xóa ảnh khỏi My Journey.",
-        "success"
-      );
-
-      await refreshJourney();
-
-    }
-
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  showPreview(selectedPost?.image_url);
+  if (file) {
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+    preview.hidden = false;
   }
-);
- 
-journeyImageInput?.addEventListener(
-  "change",
-  () => {
+});
+addJourneyImage.addEventListener("click", () => openJourneyEditor(null));
+journeyGallery.addEventListener("click", event => {
+  const button = event.target.closest("[data-manage]");
+  if (button) openJourneyEditor(posts.find(item => item.id === button.dataset.manage));
+});
+document.getElementById("closeJourneyEditor").onclick = () => editor.close();
+editor.addEventListener("close", () => showPreview(null));
+editor.addEventListener("cancel", event => {
+  if (posting) event.preventDefault();
+});
 
-    const file =
-      journeyImageInput.files?.[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-
-      showAuthToast(
-        "Vui lòng chọn một tệp hình ảnh.",
-        "error"
-      );
-
-      journeyImageInput.value = "";
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-
-      showAuthToast(
-        "Ảnh không được vượt quá 10 MB.",
-        "error"
-      );
-
-      journeyImageInput.value = "";
-      return;
-    }
-
-    journeyCaptionInput.value = "";
-
-    journeyUploadForm.hidden = false;
-
-    setTimeout(() => {
-      journeyCaptionInput.focus();
-    }, 50);
-
-  }
-);
-cancelJourneyUpload?.addEventListener(
-  "click",
-  () => {
-
-    journeyImageInput.value = "";
-
-    journeyCaptionInput.value = "";
-
-    journeyUploadForm.hidden = true;
-
-  }
-);
-confirmJourneyUpload?.addEventListener(
-  "click",
-  async () => {
-
-    if (!(await isOwner())) {
-
-      showAuthToast(
-        "Chỉ Owner mới được thêm ảnh.",
-        "error"
-      );
-
-      return;
-    }
-
-    const file =
-      journeyImageInput.files?.[0];
-
-    if (!file) {
-
-      showAuthToast(
-        "Bạn chưa chọn ảnh.",
-        "error"
-      );
-
-      return;
-    }
-
-    const caption =
-      journeyCaptionInput.value.trim();
-
-    if (caption.length > 300) {
-
-      showAuthToast(
-        "Caption quá dài.",
-        "error"
-      );
-
-      return;
-    }
-
-    confirmJourneyUpload.disabled = true;
-
-    try {
-
-      const session =
-        await getSession();
-
-      if (!session) {
-
-        showAuthToast(
-          "Phiên đăng nhập đã hết hạn.",
-          "error"
-        );
-
-        return;
+async function saveJourney(operation) {
+  if (posting || currentUserRole !== "owner" || editorCategory !== category) return;
+  const post = selectedPost;
+  const file = fileInput.files[0];
+  const caption = captionInput.value.trim();
+  const session = await getSession();
+  if (!session || posting || !editor.open || post !== selectedPost) return;
+  const controls = [...journeyForm.elements].filter(control => !control.disabled);
+  posting = true;
+  controls.forEach(control => control.disabled = true);
+  journeyError.textContent = "Đang lưu…";
+  try {
+    let result;
+    let uploaded;
+    const bucket = supabaseClient.storage.from("Journey");
+    if (operation === "delete") {
+      result = await supabaseClient.from("journey_images").delete()
+        .eq("id", post.id).eq("category", editorCategory).select("id").single();
+    } else if (operation === "save") {
+      if (!post && !file) throw Error("Hãy chọn một ảnh để đăng.");
+      const fields = { caption };
+      if (file) {
+        if (!file.type.startsWith("image/")) throw Error("Vui lòng chọn tệp ảnh.");
+        await preview.decode().catch(() => { throw Error("Không đọc được ảnh này."); });
+        const ext = file.name.split(".").pop().replace(/[^a-z0-9]/gi, "").slice(0, 8);
+        uploaded = session.user.id + "/" + crypto.randomUUID() + "." + (ext || "img");
+        const upload = await bucket.upload(uploaded, file, { contentType: file.type, upsert: false });
+        if (upload.error) throw Error("Không tải được ảnh. Vui lòng kiểm tra dung lượng và kết nối.");
+        fields.storage_path = uploaded;
+        fields.image_url = bucket.getPublicUrl(uploaded).data.publicUrl;
       }
-
-      const userId =
-        session.user.id;
-
-      const extension =
-        file.name.split(".").pop()?.toLowerCase() || "jpg";
-
-      const uniqueName =
-        `${crypto.randomUUID()}.${extension}`;
-
-      const storagePath =
-        `${userId}/${uniqueName}`;
-
-      const { error: uploadError } =
-        await supabaseClient
-          .storage
-          .from("Journey")
-          .upload(
-            storagePath,
-            file,
-            {
-              cacheControl: "3600",
-              upsert: false,
-              contentType: file.type
-            }
-          );
-
-      if (uploadError) {
-
-        console.error(
-          "Journey upload error:",
-          uploadError
-        );
-
-        showAuthToast(
-          "Upload ảnh thất bại.",
-          "error"
-        );
-
-        return;
-      }
-
-      const { data: publicData } =
-        supabaseClient
-          .storage
-          .from("Journey")
-          .getPublicUrl(storagePath);
-
-      const imageUrl =
-        publicData?.publicUrl;
-
-      if (!imageUrl) {
-
-        showAuthToast(
-          "Không lấy được URL ảnh.",
-          "error"
-        );
-
-        return;
-      }
-
-      const { data: existingImages } =
-        await supabaseClient
-          .from("journey_images")
-          .select("sort_order")
-          .order("sort_order", {
-            ascending: false
-          })
-          .limit(1);
-
-      const nextOrder =
-        existingImages?.length
-          ? (existingImages[0].sort_order || 0) + 1
-          : 0;
-
-      const { error: insertError } =
-        await supabaseClient
-          .from("journey_images")
-          .insert({
-            image_url: imageUrl,
-            storage_path: storagePath,
-            caption: caption,
-            sort_order: nextOrder
-          });
-
-      if (insertError) {
-
-        console.error(
-          "Journey database error:",
-          insertError
-        );
-
-        // Nếu database insert thất bại,
-        // xóa file vừa upload để tránh file rác.
-        await supabaseClient
-          .storage
-          .from("Journey")
-          .remove([storagePath]);
-
-        showAuthToast(
-          "Không thể lưu thông tin ảnh.",
-          "error"
-        );
-
-        return;
-      }
-
-      showAuthToast(
-        "Đã thêm ảnh vào My Journey.",
-        "success"
-      );
-
-      journeyImageInput.value = "";
-
-      journeyCaptionInput.value = "";
-
-      journeyUploadForm.hidden = true;
-
-      await refreshJourney();
-
-    } catch (error) {
-
-      console.error(
-        "Journey upload unexpected error:",
-        error
-      );
-
-      showAuthToast(
-        "Đã xảy ra lỗi khi upload ảnh.",
-        "error"
-      );
-
-    } finally {
-
-      confirmJourneyUpload.disabled = false;
-
+      const table = supabaseClient.from("journey_images");
+      const query = post
+        ? table.update(fields).eq("id", post.id).eq("category", editorCategory)
+        : table.insert({ ...fields, category: editorCategory, sort_order: (posts.at(-1)?.sort_order ?? 0) + 1 });
+      result = await query.select("id").single();
+    } else {
+      result = await supabaseClient.rpc("move_journey_image", { image_id: post.id, direction: operation });
     }
-
-  }
-);
-openJourney?.addEventListener(
-  "click",
-  async () => {
-
+    if (result.error) {
+      if (uploaded && result.error.code) await bucket.remove([uploaded]);
+      throw Error("Chưa lưu được thay đổi. Hãy kiểm tra lại và thử lại.");
+    }
+    editor.close();
     await refreshJourney();
-
-    journeyModal?.classList.add("open");
-
-    journeyModal?.setAttribute(
-      "aria-hidden",
-      "false"
-    );
-    setTimeout(() => {
-  closeJourneyModal?.focus();
-}, 50);
-
+    await cleanJourneyFiles();
+  } catch (error) {
+    journeyError.textContent = error.message || "Vui lòng thử lại.";
+  } finally {
+    controls.forEach(control => control.disabled = false);
+    posting = false;
   }
-);
-closeJourneyModal?.addEventListener(
-  "click",
-  () => {
+}
 
-    journeyModal?.classList.remove("open");
-
-    journeyModal?.setAttribute(
-      "aria-hidden",
-      "true"
-    );
-
-  }
-);
-journeyModal?.addEventListener(
-  "click",
-  (event) => {
-
-    if (event.target === journeyModal) {
-
-      journeyModal.classList.remove("open");
-
-      journeyModal.setAttribute(
-        "aria-hidden",
-        "true"
-      );
-
-    }
-
-  }
-);
-document.addEventListener(
-  "keydown",
-  (event) => {
-
-    if (
-      event.key === "Escape" &&
-      journeyModal?.classList.contains("open")
-    ) {
-
-      journeyModal.classList.remove("open");
-
-      journeyModal.setAttribute(
-        "aria-hidden",
-        "true"
-      );
-
-    }
-
-  }
-);
-/* =========================
-   AMBIENT MOUSE LIGHT
-========================= */
-
-let pointerFramePending = false;
-let pointerX = 0;
-let pointerY = 0;
-
-document.addEventListener("pointermove", event => {
-  pointerX = event.clientX;
-  pointerY = event.clientY;
-  if (pointerFramePending) return;
-  pointerFramePending = true;
-  requestAnimationFrame(() => {
-    pointerFramePending = false;
-    body.style.setProperty("--mouse-x", pointerX + "px");
-    body.style.setProperty("--mouse-y", pointerY + "px");
-  });
-}, { passive: true });
+journeyForm.addEventListener("submit", event => {
+  event.preventDefault();
+  saveJourney("save");
+});
+deletePost.onclick = () => {
+  if (confirm("Xóa ảnh cùng lượt thích và bình luận của ảnh này?")) saveJourney("delete");
+};
+moveEarlier.onclick = () => saveJourney(-1);
+moveLater.onclick = () => saveJourney(1);

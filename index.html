@@ -25,10 +25,21 @@
 
     <nav class="nav-links" id="navLinks" aria-label="Main navigation">
       <a class="nav-link active" href="#about">About Me</a>
-      <a class="nav-link" href="#journey">My Journey</a>
+      <div class="journey-menu" id="journeyMenu">
+        <a class="nav-link" href="#journey">My Journey</a>
+        <button id="journeyChevron" type="button" aria-label="Mở danh sách My Journey" aria-controls="journeyLinks" aria-expanded="false"></button>
+        <div id="journeyLinks" hidden>
+            <a href="#journey-high-school">My High School</a>
+            <a href="#journey-college">My College</a>
+            <a href="#journey-career">My Career</a>
+            <a href="#journey-others">Others</a>
+        </div>
+      </div>
       <a class="nav-link" href="#contact">Contact Me</a>
       <a class="nav-link" href="#feedback">Feedback Me</a>
-      <a class="nav-link" href="#settings">Setting&Account</a>
+      <a class="nav-link" href="#settings">Settings &amp; Account</a>
+      <span id="navUnderline" aria-hidden="true"></span>
+    </nav>
     
         <div class="auth-area" id="authArea">
           <button id="authButton" class="auth-button" type="button">Sign In / Sign Up</button>
@@ -37,87 +48,23 @@
             <img id="navAvatar" alt="" hidden>
           </button>
         </div>
-      </nav>
-
-    <button class="menu-button" id="menuButton" aria-label="Open menu" aria-expanded="false">☰</button>
+    <button aria-controls="navLinks" class="menu-button" id="menuButton" aria-label="Open menu" aria-expanded="false">☰</button>
   </header>
 
   <main>
     <section id="about" class="section hero-section">
       <div class="hero-inner reveal">
-        <div class="hero-topline">
-          <span>01 / ABOUT ME</span>
-          <span>DA NANG · VIET NAM</span>
+        <div class="portrait">
+          <img id="profileAvatar" class="profile-avatar" alt="Nguyen Dinh Bao" fetchpriority="high" hidden>
+          <button id="changePortfolioAvatar" type="button" aria-label="Thay ảnh đại diện portfolio" hidden>
+            <span>Đổi ảnh ↗</span>
+          </button>
+          <input id="portfolioAvatarInput" type="file" accept="image/*" hidden>
         </div>
-
-        <div class="avatar-wrap">
-    <div class="avatar-ring">
-        <img id="profileAvatar"
-             class="profile-avatar"
-             src="assets/profile.jpg"
-             alt="Nguyen Dinh Bao">
-
-        <button
-            id="changePortfolioAvatar"
-            class="owner-only change-avatar-button"
-            type="button"
-            hidden>
-            Change Photo ↗
-        </button>
-
-        <input
-            id="portfolioAvatarInput"
-            type="file"
-            accept="image/*"
-            hidden>
-    </div>
-</div>
-
         <h1 id="heroName">Nguyen Dinh Bao</h1>
-
-<p id="heroSubtitle" class="hero-description">
-    Student · Learner · Creator
-</p>
-
-        <div class="about-grid">
-          <article class="info-card editable-info-card" data-card-id="education">
-            <div class="card-top"><span>01</span><span>EDUCATION</span></div>
-            <h2 class="info-title">Trình Độ Học Vấn</h2>
-            <p class="info-text">Thêm trường học, thành tích, chứng chỉ hoặc mục tiêu học tập của bạn.</p>
-            <button
-    class="card-action edit-info owner-only"
-    type="button"
-    hidden>
-    Edit <span>↗</span>
-</button>
-          </article>
-
-          <article class="info-card editable-info-card" data-card-id="profile">
-            <div class="card-top"><span>02</span><span>PROFILE</span></div>
-            <h2 class="info-title">Thông Tin Cá Nhân</h2>
-            <p class="info-text">Giới thiệu ngắn gọn về bản thân, sở thích và những điều bạn muốn chia sẻ.</p>
-            <button
-    class="card-action edit-info owner-only"
-    type="button"
-    hidden>
-    Edit <span>↗</span>
-</button>
-          </article>
-
-          <article class="info-card editable-info-card" data-card-id="more">
-            <div class="card-top"><span>03</span><span>MORE</span></div>
-            <h2 class="info-title">Thông Tin Thêm</h2>
-            <p class="info-text">Thêm dự án, kỹ năng, câu nói yêu thích hoặc bất kỳ nội dung nào bạn muốn.</p>
-            <button
-    class="card-action edit-info owner-only"
-    type="button"
-    hidden>
-    Edit <span>↗</span>
-</button>
-          </article>
-        </div>
-      <div class="owner-only portfolio-cms-button" hidden>
-
+        <p id="heroSubtitle" class="hero-description">Student · Learner · Creator</p>
+        <div class="about-grid"></div>
+        <div id="portfolioTools" hidden>
     <button
         id="editPortfolioButton"
         class="dark-button"
@@ -130,132 +77,50 @@
 </div>
       </div>
     </section>
-<section id="journey" class="section journey-entry-section">
-  <div class="journey-entry reveal" id="journeyEntry">
-
-    <p class="eyebrow">MY JOURNEY</p>
-
-    <h2>My <em>Journey.</em></h2>
-
-    <button
-      id="openJourney"
-      class="journey-entry-link"
-      type="button">
-      Click to See <span>↗</span>
-    </button>
-
-  </div>
-</section>
-<div
-  class="modal-backdrop"
-  id="journeyModal"
-  aria-hidden="true">
-
-  <div
-    class="edit-modal journey-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="journeyModalTitle">
-
-    <div class="modal-header">
-
-      <div>
-        <p class="eyebrow">KINZ / MY JOURNEY</p>
-        <h2 id="journeyModalTitle">My Journey.</h2>
+    <section id="journey" class="section journey-section">
+      <div class="journey-inner">
+        <div class="section-heading">
+          <h2>My <em>Journey.</em></h2>
+          <button type="button" id="addJourneyImage" class="round-action" aria-label="Đăng ảnh vào mục hiện tại" hidden>+</button>
+        </div>
+        <nav class="journey-tabs" aria-label="Các mục My Journey">
+            <a href="#journey-high-school">My High School</a>
+            <a href="#journey-college">My College</a>
+            <a href="#journey-career">My Career</a>
+            <a href="#journey-others">Others</a>
+        </nav>
+        <div id="journeyGallery" aria-live="polite"></div>
       </div>
+    </section>
 
-      <button
-        class="modal-close"
-        id="closeJourneyModal"
-        type="button"
-        aria-label="Close">
-        ×
-      </button>
-
-    </div>
-
-    <div
-      class="journey-gallery"
-      id="journeyGallery">
-
-      <div class="journey-empty">
-        <span>No journey yet.</span>
-        <p>My journey will appear here.</p>
-      </div>
-
-    </div>
-<div
-  id="journeyOwnerControls"
-  class="journey-owner-controls owner-only"
-  hidden>
-
-  <div class="journey-owner-header">
-    <div>
-      <p class="eyebrow">OWNER / MY JOURNEY</p>
-      <h3>Manage Journey</h3>
-    </div>
-
-  <label
-  for="journeyImageInput"
-  id="addJourneyImage"
-  class="dark-button"
-  role="button">
-  + Add Image
-</label>
-  </div>
-
-<input
-  id="journeyImageInput"
-  type="file"
-  accept="image/*"
-  class="journey-image-input">
-<div
-  id="journeyUploadForm"
-  class="journey-upload-form"
-  hidden>
-
-  <label class="modal-field">
-    <span>Caption</span>
-    <textarea
-      id="journeyCaptionInput"
-      maxlength="300"
-      placeholder="Viết chú thích cho ảnh..."></textarea>
-  </label>
-
-  <div class="journey-upload-actions">
-
-    <button
-      id="cancelJourneyUpload"
-      class="light-button"
-      type="button">
-      Hủy
-    </button>
-
-    <button
-      id="confirmJourneyUpload"
-      class="dark-button"
-      type="button">
-      Upload <span>↗</span>
-    </button>
-
-  </div>
-
-</div>
-  <div
-    id="journeyOwnerList"
-    class="journey-owner-list">
-  </div>
-
-</div>
-
-  </div>
-
-</div>
+    <dialog id="journeyEditor" aria-labelledby="journeyEditorTitle">
+      <form id="journeyForm">
+        <div class="modal-header">
+          <h2 id="journeyEditorTitle"></h2>
+          <button type="button" class="modal-close" aria-label="Đóng" id="closeJourneyEditor">×</button>
+        </div>
+        <img id="journeyPreview" alt="Xem trước ảnh" hidden>
+        <label class="modal-field">Ảnh
+          <input id="journeyFile" type="file" accept="image/*">
+        </label>
+        <label class="modal-field">Chú thích
+          <textarea id="journeyCaption" rows="4" maxlength="300"></textarea>
+        </label>
+        <div id="journeyOrder">
+          <button type="button" class="light-button" id="moveEarlier">↑ Đưa lên</button>
+          <button type="button" class="light-button" id="moveLater">↓ Đưa xuống</button>
+        </div>
+        <p id="journeyError" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="light-button" id="deletePost">Xóa ảnh</button>
+          <button type="submit" class="dark-button" id="savePost">Lưu</button>
+        </div>
+      </form>
+    </dialog>
 
     <section id="contact" class="section content-section">
       <div class="section-heading reveal">
         <div>
-          <p class="eyebrow">02 / CONTACT</p>
           <h2>Contact <em>Me.</em></h2>
         </div>
         <p class="heading-note">Let's connect.</p>
@@ -298,7 +163,6 @@
     <section id="feedback" class="section content-section compact-section">
       <div class="section-heading reveal">
         <div>
-          <p class="eyebrow">03 / FEEDBACK</p>
           <h2>Feedback <em>Me.</em></h2>
         </div>
       </div>
@@ -323,8 +187,7 @@
     <section id="settings" class="section settings-section">
       <div class="settings-layout">
         <aside class="settings-sidebar reveal">
-          <p class="eyebrow">04 / SETTINGS</p>
-          <div class="sidebar-title">Setting<br><em>& Account.</em></div>
+          <div class="sidebar-title">Settings<br><em>&amp; Account.</em></div>
           <button class="settings-tab active" data-panel="appearance">Appearance <span>01</span></button>
           <button class="settings-tab" data-panel="account">Account <span>02</span></button>
           <button class="settings-tab" data-panel="dashboard" id="dashboardTab" hidden>
@@ -643,7 +506,7 @@
 <div id="portfolioAboutPanel"
      class="portfolio-panel">
         <label class="modal-field">
-          <span>Education Title</span>
+          <span>Kinh nghiệm &amp; Thành tích · Tiêu đề phụ</span>
           <input
             id="cmsEducationTitle"
             type="text"
@@ -651,14 +514,14 @@
         </label>
 
         <label class="modal-field">
-          <span>Education Content</span>
+          <span>Kinh nghiệm &amp; Thành tích · Nội dung</span>
           <textarea
             id="cmsEducationText"
             maxlength="500"></textarea>
         </label>
 
         <label class="modal-field">
-          <span>Profile Title</span>
+          <span>Thông tin cá nhân · Tiêu đề phụ</span>
           <input
             id="cmsProfileTitle"
             type="text"
@@ -666,14 +529,14 @@
         </label>
 
         <label class="modal-field">
-          <span>Profile Content</span>
+          <span>Thông tin cá nhân · Nội dung</span>
           <textarea
             id="cmsProfileText"
             maxlength="500"></textarea>
         </label>
 
         <label class="modal-field">
-          <span>More Title</span>
+          <span>Thông tin cá nhân · Tiêu đề bổ sung</span>
           <input
             id="cmsMoreTitle"
             type="text"
@@ -681,7 +544,7 @@
         </label>
 
         <label class="modal-field">
-          <span>More Content</span>
+          <span>Thông tin cá nhân · Nội dung bổ sung</span>
           <textarea
             id="cmsMoreText"
             maxlength="500"></textarea>
