@@ -343,7 +343,7 @@ async function updatePortfolio(fields) {
     const { error } = await supabaseClient
         .from("portfolio")
         .update(fields)
-        .eq("id", 1);
+        .eq("id", 1).select("id").single();
 
     if (error) {
         console.error("Update Portfolio:", error);
@@ -1853,7 +1853,7 @@ async function refreshJourney() {
   posts = [];
   journeyGallery.textContent = "Đang tải ảnh…";
   const { data, error } = await supabaseClient.from("journey_images")
-    .select("id,image_url,caption,sort_order,storage_path,category")
+    .select("id,image_url,caption,sort_order,storage_path,category,journey_likes(count),journey_comments(count)")
     .eq("category", category)
     .order("sort_order").order("created_at").order("id");
   if (request !== journeyRequest) return;
@@ -1868,7 +1868,7 @@ async function refreshJourney() {
     return;
   }
   renderJourneyImages(posts);
-  await Promise.all([loadJourneyLikeCounts(), loadJourneyCommentCounts(), updateJourneyLikeStates()]);
+  await updateJourneyLikeStates();
 }
 
 function renderJourneyImages(data) {
@@ -1904,8 +1904,7 @@ function renderJourneyImages(data) {
 
       <span
         class="journey-like-count"
-        data-like-count="${item.id}">
-        0
+        data-like-count="${item.id}">${item.journey_likes?.[0]?.count ?? 0}
       </span>
 
     </button>
@@ -1939,8 +1938,7 @@ function renderJourneyImages(data) {
 
   <span
     class="journey-comment-count"
-    data-comment-count="${item.id}">
-    0
+    data-comment-count="${item.id}">${item.journey_comments?.[0]?.count ?? 0}
   </span>
 
 </button>
@@ -2001,84 +1999,16 @@ function renderJourneyImages(data) {
   });
   journeyGallery.replaceChildren(fragment);
 }
-async function loadJourneyLikeCounts() {
-
-  const { data, error } =
-    await supabaseClient
-      .from("journey_likes")
-      .select("journey_id");
-
-  if (error) {
-
-    console.error(
-      "Journey like count error:",
-      error
-    );
-
-    return;
-  }
-
-  const counts = {};
-
-  (data || []).forEach((like) => {
-
-    counts[like.journey_id] =
-      (counts[like.journey_id] || 0) + 1;
-
-  });
-
-  document
-    .querySelectorAll("[data-like-count]")
-    .forEach((counter) => {
-
-      const journeyId =
-        counter.dataset.likeCount;
-
-      counter.textContent =
-        counts[journeyId] || 0;
-
-    });
+async function refreshPostCount(id, kind) {
+  const counter = journeyGallery.querySelector('[data-' + kind + '-count="' + id + '"]');
+  if (!counter) return;
+  const table = kind === "like" ? "journey_likes" : "journey_comments";
+  const { count, error } = await supabaseClient.from(table)
+    .select("journey_id", { count: "exact", head: true }).eq("journey_id", id);
+  if (error) console.error("Journey count error:", error);
+  else counter.textContent = count;
 }
-async function loadJourneyCommentCounts() {
 
-  const { data, error } =
-    await supabaseClient
-      .from("journey_comments")
-      .select("journey_id");
-
-  if (error) {
-
-    console.error(
-      "Journey comment count error:",
-      error
-    );
-
-    return;
-  }
-
-  const counts = {};
-
-  (data || []).forEach((comment) => {
-
-    counts[comment.journey_id] =
-      (counts[comment.journey_id] || 0) + 1;
-
-  });
-
-  document
-    .querySelectorAll(
-      "[data-comment-count]"
-    )
-    .forEach((counter) => {
-
-      const journeyId =
-        counter.dataset.commentCount;
-
-      counter.textContent =
-        counts[journeyId] || 0;
-
-    });
-}
 function getJourneyVisitorId() {
 
   let visitorId =
@@ -2493,7 +2423,7 @@ journeyGallery?.addEventListener(
       });
       if (error) return showToast("Không thể gửi bình luận.");
       input.value = "";
-      await Promise.all([loadJourneyComments(journeyId), loadJourneyCommentCounts()]);
+      await Promise.all([loadJourneyComments(journeyId), refreshPostCount(journeyId, "comment")]);
     } finally {
 
       submit.disabled = false;
@@ -2864,7 +2794,7 @@ if (!commentConfirmed) return;
       return;
     }
 
-    await Promise.all([loadJourneyComments(comment.journey_id), loadJourneyCommentCounts()]);
+    await Promise.all([loadJourneyComments(comment.journey_id), refreshPostCount(comment.journey_id, "comment")]);
   }
 );
 
@@ -2998,7 +2928,7 @@ const { error } =
       }
 
       setJourneyLiked(button, !existingLike);
-      await loadJourneyLikeCounts();
+      await refreshPostCount(journeyId, "like");
 
     } finally {
 
