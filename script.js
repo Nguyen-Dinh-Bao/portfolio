@@ -1947,9 +1947,7 @@ function renderJourneyImages(data) {
       </div>
 <div class="journey-caption">
 
-  <p class="post-caption">
-    ${escapeHTML(item.caption || "")}
-  </p>
+  <p class="post-caption">${escapeHTML(item.caption || "")}</p>
 
   <div
     class="journey-comments"
