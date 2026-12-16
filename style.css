@@ -1603,12 +1603,19 @@ body[data-role="owner"] .owner-only{
 #journeyError { color: var(--muted); }
 #deletePost { color: #b32947; }
 body.dark #deletePost { color: #ffa9b9; }
+@media (max-width: 760px), (pointer: coarse) {
+  .journey-caption:has(.journey-comments:not([hidden])) .post-caption {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+  .journey-comments { flex: 1 0 17rem; }
+}
 @media (max-width: 760px) {
   .journey-item { grid-template-columns: minmax(0,1fr); }
   .journey-image { mask-image: none; }
   .journey-image-wrap::after { display: none; }
   .journey-item:has(.manage-post) .journey-caption, .journey-caption { padding: 14px 20px 28px; }
-  .journey-caption:has(.journey-comments:not([hidden])) { height: 420px; }
   .journey-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
   .journey-tabs a { text-align: center; font-size: .92rem; }
   .journey-inner .section-heading h2 { font-size: clamp(2rem,10vw,3.6rem); }
