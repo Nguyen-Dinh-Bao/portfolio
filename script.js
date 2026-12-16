@@ -281,7 +281,7 @@ const heroSubtitle = document.getElementById("heroSubtitle");
 const facebookLink = document.getElementById("facebookLink");
 const instagramLink = document.getElementById("instagramLink");
 const linkedinLink = document.getElementById("linkedinLink");
-const snapchatLink = document.getElementById("snapchatLink");
+const whatsappLink = document.getElementById("whatsappLink");
 const tiktokLink = document.getElementById("tiktokLink");
 const accountAvatar = document.getElementById("accountAvatar");
 
@@ -1051,7 +1051,7 @@ const savePortfolioCMS =
   cmsFacebook.value.trim(),
   cmsInstagram.value.trim(),
   cmsLinkedin.value.trim(),
-  cmsSnapchat.value.trim(),
+  cmsWhatsApp.value.trim(),
   cmsTiktok.value.trim()
 ];
 
@@ -1080,7 +1080,7 @@ const fields = {
   facebook: cmsFacebook.value.trim(),
   instagram: cmsInstagram.value.trim(),
   linkedin: cmsLinkedin.value.trim(),
-  snapchat: cmsSnapchat.value.trim(),
+  whatsapp: cmsWhatsApp.value.trim(),
   tiktok: cmsTiktok.value.trim(),
   email: cmsEmail.value.trim()
 };
@@ -1154,8 +1154,8 @@ const cmsInstagram =
 const cmsLinkedin =
   document.getElementById("cmsLinkedin");
 
-const cmsSnapchat =
-  document.getElementById("cmsSnapchat");
+const cmsWhatsApp =
+  document.getElementById("cmsWhatsApp");
 
 const cmsTiktok =
   document.getElementById("cmsTiktok");
@@ -1230,8 +1230,8 @@ cmsInstagram.value =
 cmsLinkedin.value =
   portfolio.linkedin || "";
 
-cmsSnapchat.value =
-  portfolio.snapchat || "";
+cmsWhatsApp.value =
+  portfolio.whatsapp || "";
 
 cmsTiktok.value =
   portfolio.tiktok || "";
@@ -1340,8 +1340,8 @@ instagramLink.href =
 linkedinLink.href =
     portfolio.linkedin || "#";
 
-snapchatLink.href =
-    portfolio.snapchat || "#";
+whatsappLink.hidden = !portfolio.whatsapp;
+whatsappLink.href = portfolio.whatsapp || "#";
 
 tiktokLink.href =
     portfolio.tiktok || "#";
